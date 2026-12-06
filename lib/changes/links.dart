@@ -1,6 +1,6 @@
 // CV/resume
 const String resume =
-    'https://drive.google.com/file/d/1NJE9lioUeeo-EhcmnhDvSD7fjSenauzf/view?usp=sharing';
+    'https://drive.google.com/file/d/1XzQdxjXg8PcXmHn2O-RDwH0BZkHWCYNo/view?usp=sharing';
 
 // Github Link
 const String gitHub = 'https://github.com/asifjahan1';
