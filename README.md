@@ -1,11 +1,18 @@
-<<<<<<< HEAD
-# portfolio_website
+# asifjahan1.github.io
 
-=======
-<<<<<<< HEAD
-# asifjahan1.github.io
-My First Portfolio Website.
-=======
-# asifjahan1.github.io
->>>>>>> adc380d918202f859187dae3f09af228355a2a90
->>>>>>> 4b87f33da9429873bb96abb646ca768d3344d53b
+Personal portfolio website of **Md. Asif Jahan**, built with Flutter for Web and cross-platform targets.
+
+## Getting Started
+
+```bash
+flutter pub get
+flutter run -d chrome
+```
+
+## Build for Web
+
+```bash
+flutter build web --release
+```
+
+Deployment to GitHub Pages is automated via `.github/workflows/deploy.yml` on pushes to `main`.

@@ -27,9 +27,10 @@ class PortfolioMobileTab extends StatelessWidget {
         Space.y(5.w)!,
         CarouselSlider.builder(
           itemCount: projectUtils.length,
-          itemBuilder: (BuildContext context, int itemIndex, int i) => Padding(
+          itemBuilder: (BuildContext context, int itemIndex, int realIndex) =>
+              Padding(
             padding: const EdgeInsets.symmetric(vertical: 15.0),
-            child: ProjectCard(project: projectUtils[i]),
+            child: ProjectCard(project: projectUtils[itemIndex]),
           ),
           options: CarouselOptions(
             height: height * 0.4,

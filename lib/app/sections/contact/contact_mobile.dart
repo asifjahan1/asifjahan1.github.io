@@ -45,20 +45,22 @@ class ContactMobileTab extends StatelessWidget {
             alignment: WrapAlignment.center,
             runSpacing: 50,
             children: contactUtils
-                .asMap()
-                .entries
-                .map((e) => IconButton(
+                .map((contact) => IconButton(
                       icon: Image.network(
-                        e.value.icon,
+                        contact.icon,
                         color: theme.textColor,
+                        errorBuilder: (_, __, ___) => Icon(
+                          Icons.link,
+                          color: theme.textColor,
+                        ),
                       ),
-                      onPressed: () => openURL(e.value.url),
+                      onPressed: () => openURL(contact.url),
                       highlightColor: Colors.white54,
                       iconSize: 21,
                     ))
                 .toList()),
         Space.y(5.w)!,
-        Container(color: Colors.white.withOpacity(0.2), height: 1),
+        Container(color: theme.textColor.withValues(alpha: 0.2), height: 1),
       ],
     );
   }

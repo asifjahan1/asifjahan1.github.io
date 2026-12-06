@@ -6,7 +6,6 @@ import 'package:portfolio_website/changes/strings.dart';
 import 'package:portfolio_website/core/color/colors.dart';
 import 'package:portfolio_website/core/configs/configs.dart';
 import 'package:portfolio_website/core/util/constants.dart';
-
 import 'package:sizer/sizer.dart';
 
 class ContactDesktop extends StatelessWidget {
@@ -17,8 +16,6 @@ class ContactDesktop extends StatelessWidget {
     var theme = Theme.of(context);
     Size size = MediaQuery.of(context).size;
     return Container(
-      // padding: Space.all(1, 1),
-      // padding: EdgeInsets.symmetric(horizontal: AppDimensions.normalize(30)),
       padding: EdgeInsets.symmetric(horizontal: size.width / 8),
       child: Column(
         children: [
@@ -37,46 +34,45 @@ class ContactDesktop extends StatelessWidget {
               boxShadow: [blackColorShadow],
             ),
             child: Column(
-              // crossAxisAlignment: CrossAxisAlignment.end,
               children: [
                 Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          contactHeadding,
-                          style: TextStyle(
-                            height: 1.2,
-                            fontSize: 8.sp,
-                            fontWeight: FontWeight.w600,
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            contactHeadding,
+                            style: TextStyle(
+                              height: 1.2,
+                              fontSize: 8.sp,
+                              fontWeight: FontWeight.w600,
+                            ),
                           ),
-                        ),
-
-                        Space.y(1.w)!,
-                        Text(
-                          contactSubHeadding,
-                          style: const TextStyle(
-                            fontSize: 16,
-                            fontWeight: FontWeight.w100,
+                          Space.y(1.w)!,
+                          Text(
+                            contactSubHeadding,
+                            style: const TextStyle(
+                              fontSize: 16,
+                              fontWeight: FontWeight.w100,
+                            ),
                           ),
-                        ),
-                        Space.y(2.w)!,
-                        // SizedBox(height: AppDimensions.space(3)),
-                      ],
+                          Space.y(2.w)!,
+                        ],
+                      ),
                     ),
+                    const SizedBox(width: 16),
                     InkWell(
                       onTap: () => openURL(whatsapp),
                       child: Container(
                         padding: const EdgeInsets.symmetric(
                             vertical: 5, horizontal: 20),
                         decoration: BoxDecoration(
-                            gradient: buttonGradi,
-                            // border: Border.all(
-                            //     width: 2.0, color: theme.primaryColor),
-                            borderRadius: BorderRadius.circular(10)),
+                          gradient: buttonGradi,
+                          borderRadius: BorderRadius.circular(10),
+                        ),
                         child: const Text(
                           'Hire!',
                           style: TextStyle(
@@ -89,28 +85,35 @@ class ContactDesktop extends StatelessWidget {
                     ),
                   ],
                 ),
-                Container(color: Colors.white.withOpacity(0.2), height: 1),
+                Container(
+                  color: theme.textColor.withValues(alpha: 0.2),
+                  height: 1,
+                ),
                 Space.y(2.w)!,
                 Wrap(
-                    alignment: WrapAlignment.center,
-                    runSpacing: 50,
-                    children: contactUtils
-                        .asMap()
-                        .entries
-                        .map((e) => IconButton(
-                              icon: Image.network(
-                                e.value.icon,
-                                color: theme.textColor,
-                              ),
-                              onPressed: () => openURL(e.value.url),
-                              highlightColor: Colors.white54,
-                              iconSize: 21,
-                            ))
-                        .toList()),
+                  alignment: WrapAlignment.center,
+                  runSpacing: 50,
+                  children: contactUtils
+                      .map(
+                        (contact) => IconButton(
+                          icon: Image.network(
+                            contact.icon,
+                            color: theme.textColor,
+                            errorBuilder: (_, __, ___) => Icon(
+                              Icons.link,
+                              color: theme.textColor,
+                            ),
+                          ),
+                          onPressed: () => openURL(contact.url),
+                          highlightColor: Colors.white54,
+                          iconSize: 21,
+                        ),
+                      )
+                      .toList(),
+                ),
               ],
             ),
           ),
-          // Space.y!,
         ],
       ),
     );

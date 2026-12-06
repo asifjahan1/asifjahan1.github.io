@@ -43,7 +43,10 @@ class _NavBarActionButtonState extends State<NavBarActionButton> {
             scrollProvider.jumpTo(widget.index);
           },
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+            padding: EdgeInsets.symmetric(
+              horizontal: MediaQuery.of(context).size.width > 1200 ? 20 : 12,
+              vertical: 10,
+            ),
             child: Text(
               widget.label,
               style: TextStyle(color: theme.textColor),

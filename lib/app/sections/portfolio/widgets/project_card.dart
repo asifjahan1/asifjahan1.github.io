@@ -65,11 +65,14 @@ class ProjectCardState extends State<ProjectCard> {
                     textAlign: TextAlign.center,
                   ),
                   SizedBox(height: height * 0.01),
-                  Text(
-                    widget.project.description,
-                    textAlign: TextAlign.center,
-                    style: TextStyle(
-                      color: isHover ? whiteColor : theme.textColor,
+                  Flexible(
+                    child: Text(
+                      widget.project.description,
+                      textAlign: TextAlign.center,
+                      overflow: TextOverflow.fade,
+                      style: TextStyle(
+                        color: isHover ? whiteColor : theme.textColor,
+                      ),
                     ),
                   ),
                   SizedBox(height: height * 0.01),

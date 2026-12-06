@@ -22,7 +22,7 @@ String servicesSubHeading =
 String protfolioSubHeading =
     "Since the beginning of my journey as a mobile app developer, I have created digital products for business and consumer use. This is a little bit.";
 const String aboutMeHeadline =
-    'I\'m Md. Asif Jahan, a Mobile App developer, Web developer and FLutter Developer.';
+    'I\'m Md. Asif Jahan, a Mobile App developer, Web developer and Flutter Developer.';
 
 const String aboutMeDetail =
     'I\'m a Fresh Graduate as Software Engineer from Bangladesh University of Business and Technology, Bangladesh. I have been developing mobile apps for over 2 years now.';

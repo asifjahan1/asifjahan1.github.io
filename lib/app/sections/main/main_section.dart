@@ -78,7 +78,7 @@ class MainPage extends StatelessWidget {
                   width: 200,
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
-                    color: primaryColor.withOpacity(0.5),
+                    color: primaryColor.withValues(alpha: 0.5),
                   ),
                   child: BackdropFilter(
                     filter: ImageFilter.blur(
@@ -93,12 +93,12 @@ class MainPage extends StatelessWidget {
                   ),
                 ),
               ),
-              if (!state.isDarkThemeOn)
+              if (state.isDarkThemeOn)
                 Align(
                   alignment: Alignment.center,
                   // BG01.png
                   child: Image.asset(
-                    'assets/imgs/5424482.JPG',
+                    'assets/imgs/5424482.jpg',
                     opacity: const AlwaysStoppedAnimation<double>(0.2),
                     width: width,
                     height: height,

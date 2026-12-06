@@ -14,13 +14,16 @@ class _NavbarDesktopState extends State<_NavbarDesktop> {
     // theme
     var theme = Theme.of(context);
     return BlocBuilder<ThemeCubit, ThemeState>(builder: (context, state) {
+      final horizontalPadding =
+          size.width > 1200 ? size.width / 8 : size.width / 16;
       return Container(
-        padding: EdgeInsets.symmetric(horizontal: size.width / 8, vertical: 10),
+        padding:
+            EdgeInsets.symmetric(horizontal: horizontalPadding, vertical: 10),
         color: theme.navBarColor,
         child: Row(
           children: [
             const NavBarLogo(),
-            Space.xm!,
+            const Spacer(),
             ...NavBarUtils.names.asMap().entries.map(
                   (e) => NavBarActionButton(
                     label: e.value,
@@ -33,10 +36,15 @@ class _NavbarDesktopState extends State<_NavbarDesktop> {
                 context.read<ThemeCubit>().updateTheme(!state.isDarkThemeOn);
               },
               child: Image.network(
-                state.isDarkThemeOn ? IconUrls.darkIcon : IconUrls.lightIcon,
+                state.isDarkThemeOn ? IconUrls.lightIcon : IconUrls.darkIcon,
                 height: 30,
                 width: 30,
-                color: state.isDarkThemeOn ? Colors.black : Colors.white,
+                color: state.isDarkThemeOn ? Colors.white : Colors.black,
+                errorBuilder: (_, __, ___) => Icon(
+                  state.isDarkThemeOn ? Icons.light_mode : Icons.dark_mode,
+                  color: state.isDarkThemeOn ? Colors.white : Colors.black,
+                  size: 26,
+                ),
               ),
             ),
             // Space.x!,
@@ -63,7 +71,7 @@ class _NavBarTablet extends StatelessWidget {
           IconButton(
             highlightColor: Colors.white54,
             onPressed: () {
-              drawerProvider.key.currentState!.openDrawer();
+              drawerProvider.key.currentState?.openDrawer();
             },
             icon: const Icon(Icons.menu),
           ),

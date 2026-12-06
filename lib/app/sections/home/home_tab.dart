@@ -9,8 +9,8 @@ import 'package:portfolio_website/core/animations/entrance_fader.dart';
 import 'package:portfolio_website/core/animations/zoom_animation.dart';
 import 'package:portfolio_website/core/configs/configs.dart';
 import 'package:portfolio_website/core/res/responsive_size.dart';
+import 'package:portfolio_website/core/util/constants.dart';
 import 'package:sizer/sizer.dart';
-import 'package:universal_html/html.dart' as html;
 
 class HomeTab extends StatelessWidget {
   const HomeTab({super.key});
@@ -33,17 +33,19 @@ class HomeTab extends StatelessWidget {
             ),
           ),
           Padding(
-            padding: EdgeInsets.only(left: 10.w, top: 10.h),
+            padding: EdgeInsets.only(left: 10.w, top: 10.h, right: 10.w),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Text(
-                      hellotag,
-                      style: AppText.h3!
-                          .copyWith(fontSize: isFontSize(context, 18)),
+                    Flexible(
+                      child: Text(
+                        hellotag,
+                        style: AppText.h3!
+                            .copyWith(fontSize: isFontSize(context, 18)),
+                      ),
                     ),
                     EntranceFader(
                       offset: const Offset(0, 0),
@@ -75,31 +77,31 @@ class HomeTab extends StatelessWidget {
                           fontWeight: FontWeight.w400,
                         ),
                       ),
-                      AnimatedTextKit(
-                        animatedTexts: tabList,
-                        isRepeatingAnimation: true,
+                      Flexible(
+                        child: AnimatedTextKit(
+                          animatedTexts: tabList,
+                          isRepeatingAnimation: true,
+                        ),
                       ),
                     ],
                   ),
                 ),
                 Space.y(1.5.w)!,
                 Padding(
-                  padding: EdgeInsets.only(right: 50.w),
+                  padding: EdgeInsets.only(right: 40.w),
                   child: Text(
                     miniDescription,
                     style: TextStyle(
                       fontSize: isFontSize(context, 16),
                       fontWeight: FontWeight.w100,
-                      color: theme.textColor.withOpacity(0.6),
+                      color: theme.textColor.withValues(alpha: 0.6),
                     ),
                   ),
                 ),
                 Space.y(2.w)!,
                 ColorChageButton(
                   text: 'Download CV',
-                  onTap: () {
-                    html.window.open(resume, "pdf");
-                  },
+                  onTap: () => openURL(resume),
                 ),
               ],
             ),

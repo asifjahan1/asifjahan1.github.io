@@ -28,10 +28,10 @@ class _MobileDrawer extends StatelessWidget {
                       // color: theme.textColor,
                     ),
                     title:
-                        Text(state.isDarkThemeOn ? "Light Mode" : "Dark Mode"),
+                        Text(state.isDarkThemeOn ? "Dark Mode" : "Light Mode"),
                     trailing: Switch(
                       value: state.isDarkThemeOn,
-                      activeColor: theme.primaryColor,
+                      activeThumbColor: theme.primaryColor,
                       inactiveTrackColor: Colors.grey,
                       onChanged: (newValue) {
                         context.read<ThemeCubit>().updateTheme(newValue);
@@ -66,6 +66,7 @@ class _MobileDrawer extends StatelessWidget {
                   ColorChageButton(
                     text: 'RESUME',
                     onTap: () {
+                      Navigator.pop(context);
                       openURL(resume);
                     },
                   ),

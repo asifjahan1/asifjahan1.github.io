@@ -55,7 +55,9 @@ class _ServiceCardState extends State<_ServiceCard> {
               widget.service.description,
               textAlign: TextAlign.center,
               style: TextStyle(
-                color: isHover ? whiteColor.withOpacity(0.8) : theme.textColor,
+                color: isHover
+                    ? whiteColor.withValues(alpha: 0.8)
+                    : theme.textColor,
                 fontWeight: FontWeight.w200,
                 fontSize: 13,
               ),
@@ -68,11 +70,15 @@ class _ServiceCardState extends State<_ServiceCard> {
                       .map((e) => Row(
                             children: [
                               const Text('🛠   '),
-                              Text(e,
+                              Flexible(
+                                child: Text(
+                                  e,
                                   style: TextStyle(
                                     color:
                                         isHover ? whiteColor : theme.textColor,
-                                  )),
+                                  ),
+                                ),
+                              ),
                             ],
                           ))
                       .toList()),
@@ -85,12 +91,16 @@ class _ServiceCardState extends State<_ServiceCard> {
                         .map((e) => Row(
                               children: [
                                 const Text('🛠   '),
-                                Text(e,
+                                Flexible(
+                                  child: Text(
+                                    e,
                                     style: TextStyle(
                                       color: isHover
                                           ? whiteColor
                                           : theme.textColor,
-                                    )),
+                                    ),
+                                  ),
+                                ),
                               ],
                             ))
                         .toList()),

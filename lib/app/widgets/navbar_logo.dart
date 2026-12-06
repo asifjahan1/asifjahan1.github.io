@@ -22,7 +22,7 @@ class NavBarLogo extends StatelessWidget {
         Text("< ", style: textSty),
         Text("Asif", style: textSty),
         Text(
-          Responsive.isDesktop(context) ? " />\t\t" : " />",
+          " />",
           style: textSty,
         )
       ],

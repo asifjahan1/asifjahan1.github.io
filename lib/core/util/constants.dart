@@ -1,4 +1,5 @@
 import 'package:url_launcher/url_launcher.dart';
 
 // URL Launcher
-void openURL(String url) => launchUrl(Uri.parse(url));
+Future<void> openURL(String url) =>
+    launchUrl(Uri.parse(url), webOnlyWindowName: '_blank');

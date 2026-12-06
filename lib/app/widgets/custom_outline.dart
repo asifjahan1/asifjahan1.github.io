@@ -55,6 +55,9 @@ class _GradientPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
+    if (size.width <= _strokeWidth * 2 || size.height <= _strokeWidth * 2) {
+      return;
+    }
     // create outer rectangle equals size
     Rect outerRect = Offset.zero & size;
     var outerRRect = RRect.fromRectAndRadius(

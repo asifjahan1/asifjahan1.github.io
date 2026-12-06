@@ -9,8 +9,8 @@ import 'package:portfolio_website/core/animations/zoom_animation.dart';
 import 'package:portfolio_website/core/configs/others/app_typography.dart';
 import 'package:portfolio_website/core/configs/others/space.dart';
 import 'package:portfolio_website/core/res/responsive_size.dart';
+import 'package:portfolio_website/core/util/constants.dart';
 import 'package:sizer/sizer.dart';
-import 'package:universal_html/html.dart' as html;
 
 import 'widgets/animation_text.dart';
 
@@ -27,15 +27,15 @@ class HomeMobile extends StatelessWidget {
           Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Text(
-                hellotag,
-                style: AppText.h3!.copyWith(fontSize: isFontSize(context, 16)),
+              Flexible(
+                child: Text(
+                  hellotag,
+                  style: AppText.h3!.copyWith(fontSize: isFontSize(context, 16)),
+                ),
               ),
-              // Space.x!,
               Image.asset(StaticImage.hi, height: 10.sp),
             ],
           ),
-          // Space.y(1.w)!,
           Text(
             yourname,
             style: TextStyle(
@@ -54,23 +54,22 @@ class HomeMobile extends StatelessWidget {
                   fontWeight: FontWeight.w400,
                 ),
               ),
-              AnimatedTextKit(
-                animatedTexts: mobileList,
-                repeatForever: true,
-                isRepeatingAnimation: true,
+              Flexible(
+                child: AnimatedTextKit(
+                  animatedTexts: mobileList,
+                  repeatForever: true,
+                  isRepeatingAnimation: true,
+                ),
               ),
             ],
           ),
-
           Space.y(2.w)!,
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               ColorChageButton(
                 text: 'Download CV',
-                onTap: () {
-                  html.window.open(resume, "pdf");
-                },
+                onTap: () => openURL(resume),
               ),
               const EntranceFader(
                 offset: Offset(0, 0),

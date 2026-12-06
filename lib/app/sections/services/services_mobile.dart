@@ -5,8 +5,6 @@ class ServiceMobile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    double height = MediaQuery.of(context).size.height;
-
     return Column(
       children: [
         const CustomSectionHeading(text: '\nWhat Flutter can do?'),
@@ -18,12 +16,13 @@ class ServiceMobile extends StatelessWidget {
         Space.y(5.w)!,
         CarouselSlider.builder(
           itemCount: servicesUtils.length,
-          itemBuilder: (BuildContext context, int itemIndex, int i) => Padding(
+          itemBuilder: (BuildContext context, int itemIndex, int realIndex) =>
+              Padding(
             padding: EdgeInsets.symmetric(vertical: 0.5.w),
-            child: _ServiceCard(service: servicesUtils[i]),
+            child: _ServiceCard(service: servicesUtils[itemIndex]),
           ),
           options: CarouselOptions(
-            viewportFraction: 0.6,
+            viewportFraction: Responsive.isTablet(context) ? 0.6 : 0.78,
             height: 300,
             autoPlay: true,
             autoPlayInterval: const Duration(seconds: 5),
