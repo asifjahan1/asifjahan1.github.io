@@ -276,6 +276,35 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
+    testWidgets(
+        'Resizing MySite across desktop and mobile breakpoints handles ScrollProvider safely and keeps shader active',
+        (tester) async {
+      tester.view.physicalSize = const Size(1280, 900);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+
+      await tester.pumpWidget(const MySite());
+      await tester.pump(const Duration(seconds: 1));
+
+      tester.view.physicalSize = const Size(390, 844);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 100));
+
+      final shaderRender = tester.renderObject<RenderLiquidGlassShader>(
+        find.byWidgetPredicate((w) =>
+            w is SingleChildRenderObjectWidget &&
+            w.runtimeType.toString() == '_LiquidGlassShaderSurface'),
+      );
+      expect(shaderRender.didPaintShader, isTrue);
+
+      await tester.drag(
+          find.byType(SingleChildScrollView), const Offset(0, -180));
+      await tester.pump();
+      expect(shaderRender.didPaintShader, isTrue);
+      expect(tester.takeException(), isNull);
+    });
+
     testWidgets('Desktop Liquid Glass navbar renders and toggles theme',
         (tester) async {
       tester.view.physicalSize = const Size(1280, 900);
@@ -345,9 +374,16 @@ void main() {
                         Container(color: Colors.black),
                         Positioned(
                           left: 0,
-                          top: 10,
+                          top: 20,
                           width: 400,
-                          height: 5,
+                          height: 6,
+                          child: Container(color: const Color(0xFF00AAFF)),
+                        ),
+                        Positioned(
+                          left: 0,
+                          top: 54,
+                          width: 400,
+                          height: 6,
                           child: Container(color: const Color(0xFF00AAFF)),
                         ),
                       ],
@@ -390,14 +426,20 @@ void main() {
         return bytes!.getUint8(idx + 2);
       }
 
-      // Stripe is at y=10..15 (right along the top rim of the pill at y=10..70).
-      // At y=17 (dist=7 inside the 16px top bevel), the GLSL dome pulls sampleY upward into y=10..15,
-      // so y=17 inside the pill (x=200) is bright blue while y=17 outside the pill (x=10) is pure black!
-      final outsideBlue = blueAtLogical(10, 17);
-      final refractedBlue = blueAtLogical(200, 17);
-      expect(refractedBlue, greaterThan(outsideBlue + 40),
+      // Stripes sit just inside upper (y=20..26) and lower (y=54..60) zones of the pill (y=10..70).
+      // Near the outer top & bottom bevel lips (y=12 top, y=68 bottom), the inward-folding rim
+      // pulls nearby content symmetrically into a smooth glowing shed along both curved edges,
+      // while x=10 outside the pill remains black.
+      final outsideTopBlue = blueAtLogical(10, 12);
+      final refractedTopBlue = blueAtLogical(200, 12);
+      final outsideBottomBlue = blueAtLogical(10, 68);
+      final refractedBottomBlue = blueAtLogical(200, 68);
+      expect(refractedTopBlue, greaterThan(outsideTopBlue + 40),
           reason:
-              'Expected GLSL bevel refraction to curve stripe cleanly: refractedBlue=$refractedBlue vs outsideBlue=$outsideBlue');
+              'Expected GLSL top bevel shed to reflect upper stripe cleanly: refractedTopBlue=$refractedTopBlue vs outsideTopBlue=$outsideTopBlue');
+      expect(refractedBottomBlue, greaterThan(outsideBottomBlue + 40),
+          reason:
+              'Expected GLSL bottom bevel shed to match symmetrically: refractedBottomBlue=$refractedBottomBlue vs outsideBottomBlue=$outsideBottomBlue');
       expect(tester.takeException(), isNull);
     });
   });

@@ -33,6 +33,13 @@ vec3 sampleBackdrop(vec2 sampleLocal) {
   return texture(uTexture, clamped / uTexSize).rgb;
 }
 
+vec3 sampleChromatic(vec2 sampleLocal, vec2 normalDir, float prismOffset) {
+  float r = sampleBackdrop(sampleLocal + normalDir * prismOffset).r;
+  float g = sampleBackdrop(sampleLocal).g;
+  float b = sampleBackdrop(sampleLocal - normalDir * prismOffset).b;
+  return vec3(r, g, b);
+}
+
 void main() {
   vec2 pos = FlutterFragCoord().xy;
   vec2 halfSize = 0.5 * uSize;
@@ -48,43 +55,59 @@ void main() {
 
   float dist = max(-sdf, 0.0);
   vec2 n = roundedBoxNormal(p, b, r);
+  vec2 tangent = vec2(-n.y, n.x);
 
-  // Smooth continuous iOS 26 dome curve from perimeter (t=0) to flat crystal core (t=1)
+  // Smooth bevel zone only: center core stays 1:1 sharp and steady (zero rolling),
+  // while both top & bottom curved rims fold nearby content into a silky Liquid Glass shed.
   float t = clamp(dist / max(uBevel, 1.0), 0.0, 1.0);
-  float domeSlope = pow(1.0 - t, 2.3);
+  float rimWeight = pow(1.0 - t, 2.1);
 
-  // Subtle center lens lift (~1.02x) + smooth curved edge refraction along outward normal
-  vec2 centerPull = -p * 0.02 * smoothstep(0.0, uBevel, dist);
-  vec2 baseSample = pos + uTexOffset + centerPull + n * (domeSlope * uRefraction);
+  vec2 centerCoord = pos + uTexOffset;
+  vec3 color;
 
-  // Chromatic prism dispersion strictly inside the curved bevel
-  float prism = domeSlope * uChromatic;
-  float cr = sampleBackdrop(baseSample + n * prism).r;
-  float cg = sampleBackdrop(baseSample).g;
-  float cb = sampleBackdrop(baseSample - n * prism).b;
-  vec3 color = vec3(cr, cg, cb);
+  if (rimWeight > 0.002) {
+    vec2 foldSample = centerCoord - n * (rimWeight * uRefraction);
+    vec2 outerSample = centerCoord + n * (rimWeight * (uRefraction * 0.35));
+    float outerMix = smoothstep(0.42, 0.0, t) * 0.24;
+    vec2 rimBase = mix(foldSample, outerSample, outerMix);
 
-  // Subtle crystal glass readability tint (zero blur)
-  if (uIsDark > 0.5) {
-    color = mix(color, vec3(0.04, 0.06, 0.12), 0.18);
+    // 5-tap micro-softened rim smoothing along tangent & normal for buttery curved shed
+    float blurSpan = rimWeight * 2.2;
+    float prism = rimWeight * uChromatic;
+
+    vec3 c0 = sampleChromatic(rimBase, n, prism);
+    vec3 c1 = sampleChromatic(rimBase + tangent * blurSpan, n, prism);
+    vec3 c2 = sampleChromatic(rimBase - tangent * blurSpan, n, prism);
+    vec3 c3 = sampleChromatic(rimBase + n * (blurSpan * 0.7), n, prism);
+    vec3 c4 = sampleChromatic(rimBase - n * (blurSpan * 0.7), n, prism);
+
+    vec3 rimShed = c0 * 0.32 + (c1 + c2) * 0.20 + (c3 + c4) * 0.14;
+    color = mix(sampleBackdrop(centerCoord), rimShed, smoothstep(1.0, 0.08, t));
   } else {
-    color = mix(color, vec3(0.95, 0.97, 1.0), 0.24);
+    color = sampleBackdrop(centerCoord);
   }
 
-  // Glossy Fresnel bevel reflection & top liquid meniscus highlight
-  float rimGlow = exp(-dist * 0.42);
-  float topMeniscus = clamp(-n.y, 0.0, 1.0) * smoothstep(uBevel, 0.0, dist);
-  float bottomBounce = clamp(n.y, 0.0, 1.0) * smoothstep(uBevel * 0.75, 0.0, dist);
+  // Subtle crystal glass legibility tint (zero center blur)
+  if (uIsDark > 0.5) {
+    color = mix(color, vec3(0.04, 0.06, 0.12), 0.16);
+  } else {
+    color = mix(color, vec3(0.95, 0.97, 1.0), 0.22);
+  }
 
-  color += vec3(1.0) * (topMeniscus * (uIsDark > 0.5 ? 0.20 : 0.38));
-  color += vec3(0.55, 0.85, 1.0) * (bottomBounce * (uIsDark > 0.5 ? 0.11 : 0.18));
-  color += vec3(1.0) * (rimGlow * (uIsDark > 0.5 ? 0.16 : 0.28));
+  // Glossy Fresnel bevel reflection & symmetric top/bottom liquid meniscus highlights
+  float rimGlow = exp(-dist * 0.40);
+  float topMeniscus = clamp(-n.y, 0.0, 1.0) * smoothstep(uBevel, 0.0, dist);
+  float bottomMeniscus = clamp(n.y, 0.0, 1.0) * smoothstep(uBevel, 0.0, dist);
+
+  color += vec3(1.0) * (topMeniscus * (uIsDark > 0.5 ? 0.18 : 0.30));
+  color += vec3(0.84, 0.95, 1.0) * (bottomMeniscus * (uIsDark > 0.5 ? 0.16 : 0.26));
+  color += vec3(1.0) * (rimGlow * (uIsDark > 0.5 ? 0.14 : 0.24));
 
   // Interactive cursor-tracking caustic sheen
   vec2 ptrLocal = uPointer * uSize;
   float ptrDist = length(pos - ptrLocal) / max(uSize.x * 0.28, 80.0);
   float ptrSpot = exp(-ptrDist * ptrDist * 2.2);
-  color += vec3(0.82, 0.95, 1.0) * (ptrSpot * (uIsDark > 0.5 ? 0.10 : 0.20));
+  color += vec3(0.82, 0.95, 1.0) * (ptrSpot * (uIsDark > 0.5 ? 0.09 : 0.18));
 
   // Anti-aliased capsule edge alpha
   float alpha = 1.0 - smoothstep(-0.8, 0.5, sdf);

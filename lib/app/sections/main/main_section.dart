@@ -30,12 +30,36 @@ class MainPage extends StatefulWidget {
   State<MainPage> createState() => _MainPageState();
 }
 
-class _MainPageState extends State<MainPage> {
+class _MainPageState extends State<MainPage>
+    with SingleTickerProviderStateMixin {
   final ValueNotifier<Offset> _pointerNotifier =
       ValueNotifier<Offset>(const Offset(0.5, 0.35));
+  final ValueNotifier<int> _ambientTickNotifier = ValueNotifier<int>(0);
+  final GlobalKey _backdropBoundaryKey = GlobalKey();
+  late final AnimationController _ambientController;
+  int _lastAmbientBucket = -1;
+
+  @override
+  void initState() {
+    super.initState();
+    _ambientController = AnimationController(
+      vsync: this,
+      duration: const Duration(seconds: 18),
+    )
+      ..addListener(() {
+        final bucket = (_ambientController.value * 90).floor();
+        if (bucket != _lastAmbientBucket) {
+          _lastAmbientBucket = bucket;
+          _ambientTickNotifier.value++;
+        }
+      })
+      ..repeat();
+  }
 
   @override
   void dispose() {
+    _ambientController.dispose();
+    _ambientTickNotifier.dispose();
     _pointerNotifier.dispose();
     super.dispose();
   }
@@ -49,14 +73,6 @@ class _MainPageState extends State<MainPage> {
     return Scaffold(
       key: drawerProvider.key,
       extendBodyBehindAppBar: true,
-      appBar: const PreferredSize(
-        preferredSize: Size.fromHeight(96),
-        child: Responsive(
-          desktop: _NavbarDesktop(),
-          mobile: _NavBarTablet(),
-          tablet: _NavBarTablet(),
-        ),
-      ),
       drawer: !Responsive.isDesktop(context) ? const _MobileDrawer() : null,
       body: MouseRegion(
         onHover: (event) {
@@ -72,29 +88,65 @@ class _MainPageState extends State<MainPage> {
               builder: (context, scrollProvider, _) {
                 return Stack(
                   children: [
-                    if (state.isDarkThemeOn)
-                      Positioned.fill(
-                        child: Image.asset(
-                          'assets/imgs/5424482.jpg',
-                          opacity: const AlwaysStoppedAnimation<double>(0.16),
-                          fit: BoxFit.cover,
-                          alignment: Alignment.topCenter,
+                    Positioned.fill(
+                      child: RepaintBoundary(
+                        key: _backdropBoundaryKey,
+                        child: Stack(
+                          children: [
+                            Positioned.fill(
+                              child: ColoredBox(
+                                color:
+                                    Theme.of(context).scaffoldBackgroundColor,
+                              ),
+                            ),
+                            if (state.isDarkThemeOn)
+                              Positioned.fill(
+                                child: Image.asset(
+                                  'assets/imgs/5424482.jpg',
+                                  opacity:
+                                      const AlwaysStoppedAnimation<double>(0.16),
+                                  fit: BoxFit.cover,
+                                  alignment: Alignment.topCenter,
+                                ),
+                              ),
+                            Positioned.fill(
+                              child: ValueListenableBuilder<Offset>(
+                                valueListenable: _pointerNotifier,
+                                builder: (context, pointer, _) {
+                                  return AmbientMotionStage(
+                                    isDarkMode: state.isDarkThemeOn,
+                                    scrollOffset: scrollProvider.scrollOffset,
+                                    pointerNormalized: pointer,
+                                  );
+                                },
+                              ),
+                            ),
+                            const Positioned.fill(
+                              child: _Body(),
+                            ),
+                          ],
                         ),
                       ),
-                    Positioned.fill(
-                      child: ValueListenableBuilder<Offset>(
-                        valueListenable: _pointerNotifier,
-                        builder: (context, pointer, _) {
-                          return AmbientMotionStage(
-                            isDarkMode: state.isDarkThemeOn,
-                            scrollOffset: scrollProvider.scrollOffset,
-                            pointerNormalized: pointer,
-                          );
-                        },
+                    ),
+                    const ArrowOnTop(),
+                    Positioned(
+                      top: 0,
+                      left: 0,
+                      right: 0,
+                      child: LiquidGlassBackdropScope(
+                        backdropKey: _backdropBoundaryKey,
+                        repaintListenable: Listenable.merge([
+                          scrollProvider,
+                          _pointerNotifier,
+                          _ambientTickNotifier,
+                        ]),
+                        child: const Responsive(
+                          desktop: _NavbarDesktop(),
+                          mobile: _NavBarTablet(),
+                          tablet: _NavBarTablet(),
+                        ),
                       ),
                     ),
-                    const _Body(),
-                    const ArrowOnTop(),
                   ],
                 );
               },

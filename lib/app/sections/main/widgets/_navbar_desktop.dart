@@ -37,100 +37,73 @@ class _NavbarDesktopState extends State<_NavbarDesktop> {
                   borderRadius: 50,
                   padding: const EdgeInsets.symmetric(
                     horizontal: 18,
-                    vertical: 5,
+                    vertical: 7,
                   ),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
+                  child: Row(
                     children: [
-                      Row(
-                        children: [
-                          InkWell(
-                            borderRadius: BorderRadius.circular(20),
-                            onTap: () => scrollProvider.jumpTo(0),
-                            child: const Padding(
-                              padding: EdgeInsets.symmetric(
-                                horizontal: 6,
-                                vertical: 2,
-                              ),
-                              child: NavBarLogo(),
-                            ),
+                      InkWell(
+                        borderRadius: BorderRadius.circular(20),
+                        onTap: () => scrollProvider.jumpTo(0),
+                        child: const Padding(
+                          padding: EdgeInsets.symmetric(
+                            horizontal: 6,
+                            vertical: 2,
                           ),
-                          const Spacer(),
-                          SizedBox(
-                            width: itemWidth * NavBarUtils.names.length,
-                            height: 36,
-                            child: Stack(
-                              children: [
-                                AnimatedPositioned(
-                                  duration: const Duration(milliseconds: 340),
-                                  curve: Curves.easeOutBack,
-                                  left: targetIndex * itemWidth,
-                                  top: 0,
-                                  width: itemWidth,
-                                  height: 36,
-                                  child: _LiquidGlassLensPill(
-                                    isDark: isDark,
-                                    isHovering: _hoveredIndex != null,
-                                  ),
-                                ),
-                                Row(
-                                  children: NavBarUtils.names
-                                      .asMap()
-                                      .entries
-                                      .map(
-                                        (e) => SizedBox(
-                                          width: itemWidth,
-                                          height: 36,
-                                          child: NavBarActionButton(
-                                            label: e.value,
-                                            index: e.key,
-                                            isActive:
-                                                scrollProvider.activeIndex ==
-                                                    e.key,
-                                            isHovered: _hoveredIndex == e.key,
-                                            onHoverChanged: (hover) {
-                                              setState(() {
-                                                _hoveredIndex =
-                                                    hover ? e.key : null;
-                                              });
-                                            },
-                                          ),
-                                        ),
-                                      )
-                                      .toList(),
-                                ),
-                              ],
-                            ),
-                          ),
-                          const SizedBox(width: 10),
-                          _InlineThemeButton(
-                            isDark: isDark,
-                            onTap: () => context
-                                .read<ThemeCubit>()
-                                .updateTheme(!state.isDarkThemeOn),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 3),
-                      Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 14),
-                        child: Align(
-                          alignment: Alignment.centerLeft,
-                          child: LayoutBuilder(
-                            builder: (context, constraints) {
-                              return AnimatedContainer(
-                                duration: const Duration(milliseconds: 120),
-                                height: 1.8,
-                                width: constraints.maxWidth *
-                                    scrollProvider.scrollProgress,
-                                decoration: BoxDecoration(
-                                  borderRadius: BorderRadius.circular(2),
-                                  gradient: emberCyanGradient,
-                                ),
-                              );
-                            },
-                          ),
+                          child: NavBarLogo(),
                         ),
+                      ),
+                      const Spacer(),
+                      SizedBox(
+                        width: itemWidth * NavBarUtils.names.length,
+                        height: 36,
+                        child: Stack(
+                          children: [
+                            AnimatedPositioned(
+                              duration: const Duration(milliseconds: 340),
+                              curve: Curves.easeOutBack,
+                              left: targetIndex * itemWidth,
+                              top: 0,
+                              width: itemWidth,
+                              height: 36,
+                              child: _LiquidGlassLensPill(
+                                isDark: isDark,
+                                isHovering: _hoveredIndex != null,
+                              ),
+                            ),
+                            Row(
+                              children: NavBarUtils.names
+                                  .asMap()
+                                  .entries
+                                  .map(
+                                    (e) => SizedBox(
+                                      width: itemWidth,
+                                      height: 36,
+                                      child: NavBarActionButton(
+                                        label: e.value,
+                                        index: e.key,
+                                        isActive: scrollProvider.activeIndex ==
+                                            e.key,
+                                        isHovered: _hoveredIndex == e.key,
+                                        onHoverChanged: (hover) {
+                                          setState(() {
+                                            _hoveredIndex =
+                                                hover ? e.key : null;
+                                          });
+                                        },
+                                      ),
+                                    ),
+                                  )
+                                  .toList(),
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(width: 10),
+                      _InlineThemeButton(
+                        isDark: isDark,
+                        onTap: () => context
+                            .read<ThemeCubit>()
+                            .updateTheme(!state.isDarkThemeOn),
                       ),
                     ],
                   ),
