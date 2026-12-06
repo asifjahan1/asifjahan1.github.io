@@ -39,7 +39,6 @@ class _NavbarDesktopState extends State<_NavbarDesktop> {
                     Expanded(
                       child: LiquidGlassContainer(
                         borderRadius: 34,
-                        blurSigma: 28,
                         padding: const EdgeInsets.symmetric(
                           horizontal: 18,
                           vertical: 7,
@@ -147,7 +146,6 @@ class _NavbarDesktopState extends State<_NavbarDesktop> {
                       width: 54,
                       height: 54,
                       borderRadius: 27,
-                      blurSigma: 28,
                       onTap: () => context
                           .read<ThemeCubit>()
                           .updateTheme(!state.isDarkThemeOn),
@@ -202,14 +200,14 @@ class _LiquidGlassLensPill extends StatelessWidget {
           end: Alignment.bottomCenter,
           colors: isDark
               ? [
-                  Colors.white.withValues(alpha: isHovering ? 0.30 : 0.22),
-                  primaryColor.withValues(alpha: 0.12),
-                  Colors.white.withValues(alpha: 0.08),
+                  Colors.white.withValues(alpha: isHovering ? 0.18 : 0.12),
+                  primaryColor.withValues(alpha: 0.05),
+                  Colors.white.withValues(alpha: 0.04),
                 ]
               : [
-                  Colors.white.withValues(alpha: 0.96),
-                  const Color(0xFFE0ECFF).withValues(alpha: 0.72),
-                  Colors.white.withValues(alpha: 0.85),
+                  Colors.white.withValues(alpha: 0.45),
+                  const Color(0xFFE0ECFF).withValues(alpha: 0.16),
+                  Colors.white.withValues(alpha: 0.28),
                 ],
         ),
         border: Border.all(
@@ -254,7 +252,6 @@ class _NavBarTablet extends StatelessWidget {
                   width: 48,
                   height: 48,
                   borderRadius: 24,
-                  blurSigma: 26,
                   onTap: () => drawerProvider.key.currentState?.openDrawer(),
                   child: Center(
                     child: Icon(
@@ -270,7 +267,6 @@ class _NavBarTablet extends StatelessWidget {
                   child: LiquidGlassContainer(
                     height: 48,
                     borderRadius: 24,
-                    blurSigma: 26,
                     padding: const EdgeInsets.symmetric(horizontal: 16),
                     child: const Center(child: NavBarLogo()),
                   ),
@@ -281,7 +277,6 @@ class _NavBarTablet extends StatelessWidget {
                   width: 48,
                   height: 48,
                   borderRadius: 24,
-                  blurSigma: 26,
                   onTap: () => context
                       .read<ThemeCubit>()
                       .updateTheme(!state.isDarkThemeOn),
