@@ -241,27 +241,23 @@ class _LiquidGlassLensPill extends StatelessWidget {
       ),
       child: ClipRRect(
         borderRadius: BorderRadius.circular(21),
-        child: OpticalRefractionLens(
-          scaleX: 1.08,
-          scaleY: 1.12,
-          child: Container(
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-                colors: isDark
-                    ? [
-                        Colors.white
-                            .withValues(alpha: isHovering ? 0.20 : 0.14),
-                        Colors.white.withValues(alpha: 0.02),
-                        Colors.white.withValues(alpha: 0.09),
-                      ]
-                    : [
-                        Colors.white.withValues(alpha: 0.48),
-                        Colors.white.withValues(alpha: 0.10),
-                        Colors.white.withValues(alpha: 0.28),
-                      ],
-              ),
+        child: Container(
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              colors: isDark
+                  ? [
+                      Colors.white
+                          .withValues(alpha: isHovering ? 0.22 : 0.16),
+                      Colors.white.withValues(alpha: 0.03),
+                      Colors.white.withValues(alpha: 0.10),
+                    ]
+                  : [
+                      Colors.white.withValues(alpha: 0.55),
+                      Colors.white.withValues(alpha: 0.14),
+                      Colors.white.withValues(alpha: 0.32),
+                    ],
             ),
           ),
         ),

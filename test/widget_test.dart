@@ -302,7 +302,7 @@ void main() {
     });
 
     testWidgets(
-        'LiquidGlassContainer OpticalRefractionLens actually displaces backdrop pixels',
+        'LiquidGlassContainer OpticalRefractionLens smoothly bends backdrop without inversion',
         (tester) async {
       tester.view.physicalSize = const Size(240, 120);
       tester.view.devicePixelRatio = 1.0;
@@ -322,15 +322,15 @@ void main() {
                 child: Stack(
                   children: [
                     Container(color: Colors.black),
-                    // Bright blue vertical bar at x=60..90
+                    // Bright cyan horizontal stripe right at top bevel y=30..36
                     Positioned(
-                      left: 60,
-                      top: 0,
-                      width: 30,
-                      height: 120,
+                      left: 0,
+                      top: 34,
+                      width: 240,
+                      height: 8,
                       child: Container(color: const Color(0xFF00AAFF)),
                     ),
-                    // LiquidGlass pill over x=20..220, y=30..90
+                    // LiquidGlass pill over x=20..220, y=30..90 (centerY=60)
                     const Positioned(
                       left: 20,
                       top: 30,
@@ -363,15 +363,14 @@ void main() {
         return bytes!.getUint8(idx + 2);
       }
 
-      // Check pixel inside top bevel (y=32) at x=57 (just outside original bar x=60..90):
-      // Because top outer bevel uses scaleX=1.18 around center x=120, the bar at x=60 shifts outward to x=49!
-      final shiftedBlue = blueAt(55, 32);
-      final centerBlue = blueAt(55, 60);
-      // Center uses scaleX=1.04 (so x=60 shifts only to ~57.6, leaving x=55 dark!),
-      // whereas top bevel uses scaleX=1.18 (shifting x=60 outward to x=49, making x=55 bright blue!).
-      expect(shiftedBlue, greaterThan(centerBlue + 40),
+      // Stripe starts at y=34 (26px above centerY=60).
+      // Top bevel scaleY=1.22 projects y=34 outward to y = 60 - 26*1.22 = 28.3 (reaches y=31!).
+      // Outside the glass at x=10, y=31 is pure black; inside top bevel at x=120, y=31 is bright blue!
+      final outsideBlue = blueAt(10, 31);
+      final bevelBlue = blueAt(120, 31);
+      expect(bevelBlue, greaterThan(outsideBlue + 40),
           reason:
-              'Expected top bevel optical refraction to flare bar outward: topBevelBlue=$shiftedBlue vs centerBlue=$centerBlue');
+              'Expected smooth convex top bevel to expand stripe upward: bevelBlue=$bevelBlue vs outsideBlue=$outsideBlue');
     });
 
     testWidgets(
@@ -404,12 +403,12 @@ void main() {
               body: Stack(
                 children: [
                   Container(color: Colors.black),
-                  // Bright cyan vertical bar at x=100..130 passing behind the appBar
+                  // Horizontal stripe at y=14..22 inside top bevel (navbar y=10..70, centerY=40)
                   Positioned(
-                    left: 100,
-                    top: 0,
-                    width: 30,
-                    height: 160,
+                    left: 0,
+                    top: 15,
+                    width: 400,
+                    height: 8,
                     child: Container(color: const Color(0xFF00AAFF)),
                   ),
                 ],
@@ -435,14 +434,14 @@ void main() {
         return bytes!.getUint8(idx + 2);
       }
 
-      // Navbar center is x=200. Bar left edge is x=100.
-      // At top bevel (y=12), scaleX=1.18 moves x=100 outward to x=82 (so x=90 is bright blue!).
-      // At center (y=40), scaleX=1.04 moves x=100 only to x=96 (so x=90 stays dark!).
-      final bevelBlue = blueAtLogical(90, 12);
-      final centerBlue = blueAtLogical(90, 40);
-      expect(bevelBlue, greaterThan(centerBlue + 40),
+      // Stripe starts at y=15 (25px above navbar centerY=40).
+      // Top bevel scaleY=1.22 bends y=15 outward to y = 40 - 25*1.22 = 9.5 -> y=12 inside pill is bright blue,
+      // while at x=10 outside the pill, y=12 is pure black!
+      final outsideBlue = blueAtLogical(10, 12);
+      final bevelBlue = blueAtLogical(200, 12);
+      expect(bevelBlue, greaterThan(outsideBlue + 40),
           reason:
-              'Expected 2x Retina Scaffold appBar refraction: bevelBlue=$bevelBlue vs centerBlue=$centerBlue');
+              'Expected 2x Retina Scaffold appBar convex refraction: bevelBlue=$bevelBlue vs outsideBlue=$outsideBlue');
     });
   });
 }

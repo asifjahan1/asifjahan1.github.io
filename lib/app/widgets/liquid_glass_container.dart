@@ -5,8 +5,8 @@ import 'package:flutter/rendering.dart';
 import 'package:portfolio_website/core/color/colors.dart';
 
 /// Single unified crystal-clear iOS-style Liquid Glass container with ZERO blur
-/// and progressive multi-band optical edge refraction (`ImageFilter.matrix`),
-/// curved bevel pinching, chromatic outer rim light, and pointer-reactive glow.
+/// and smooth non-inverted convex optical refraction (`ImageFilter.matrix`),
+/// subtle glass legibility tint, chromatic outer rim light, and pointer-reactive glow.
 class LiquidGlassContainer extends StatefulWidget {
   final Widget child;
   final double borderRadius;
@@ -100,7 +100,7 @@ class _LiquidGlassContainerState extends State<LiquidGlassContainer> {
               ),
               child: Stack(
                 children: [
-                  // Multi-step progressive optical refraction lenses (ZERO blur)
+                  // Smooth continuous convex optical refraction lenses (ZERO blur)
                   Positioned.fill(
                     child: LayoutBuilder(
                       builder: (context, constraints) {
@@ -112,11 +112,11 @@ class _LiquidGlassContainerState extends State<LiquidGlassContainer> {
                         if (w <= h * 1.45) {
                           return _CircularDropletLenses(width: w, height: h);
                         }
-                        return _ProgressiveCapsuleLenses(width: w, height: h);
+                        return _SmoothCapsuleLenses(width: w, height: h);
                       },
                     ),
                   ),
-                  // Unified crystal surface gradient (no nested inner boxes)
+                  // Unified crystal surface tint & specular meniscus shading
                   Container(
                     padding: widget.padding,
                     decoration: BoxDecoration(
@@ -126,16 +126,16 @@ class _LiquidGlassContainerState extends State<LiquidGlassContainer> {
                         end: Alignment.bottomCenter,
                         colors: isDark
                             ? [
-                                Colors.white.withValues(alpha: 0.12),
-                                Colors.white.withValues(alpha: 0.015),
-                                Colors.white.withValues(alpha: 0.02),
-                                Colors.white.withValues(alpha: 0.08),
+                                Colors.white.withValues(alpha: 0.14),
+                                const Color(0xFF060914).withValues(alpha: 0.22),
+                                const Color(0xFF060914).withValues(alpha: 0.24),
+                                Colors.white.withValues(alpha: 0.10),
                               ]
                             : [
-                                Colors.white.withValues(alpha: 0.36),
-                                Colors.white.withValues(alpha: 0.06),
-                                Colors.white.withValues(alpha: 0.08),
+                                Colors.white.withValues(alpha: 0.48),
+                                Colors.white.withValues(alpha: 0.22),
                                 Colors.white.withValues(alpha: 0.24),
+                                Colors.white.withValues(alpha: 0.36),
                               ],
                         stops: const [0.0, 0.22, 0.78, 1.0],
                       ),
@@ -184,161 +184,144 @@ class _LiquidGlassContainerState extends State<LiquidGlassContainer> {
   }
 }
 
-/// Progressive multi-step optical refraction bands along all 4 curved glass edges.
-/// Varying scaleX (1.03 -> 1.10 -> 1.20) + scaleY (1.06 -> 0.58 -> 0.28 / -0.44)
-/// visibly curves straight lines, text, and icons passing behind the glass pill.
-class _ProgressiveCapsuleLenses extends StatelessWidget {
+/// Smooth convex optical refraction bands without negative inversion or wide
+/// horizontal tearing: `scaleX = 1.0` across the main span so letters stay
+/// vertically aligned, while vertical `scaleY` gently intensifies from center
+/// (`1.03x`) toward the top/bottom curved rims (`1.12x` -> `1.22x`) around the
+/// capsule's vertical centerline, and left/right caps gently curve outward
+/// around their own inner edges.
+class _SmoothCapsuleLenses extends StatelessWidget {
   final double width;
   final double height;
 
-  const _ProgressiveCapsuleLenses({required this.width, required this.height});
+  const _SmoothCapsuleLenses({required this.width, required this.height});
 
   @override
   Widget build(BuildContext context) {
-    final outerBevel = math.min(5.0, height * 0.10);
-    final innerBevel = math.min(6.0, height * 0.12);
+    final outerBevel = math.min(5.0, height * 0.09);
+    final innerBevel = math.min(7.0, height * 0.13);
     final totalBevel = outerBevel + innerBevel;
 
-    final outerCap = math.min(12.0, width * 0.07);
-    final innerCap = math.min(14.0, width * 0.08);
-    final totalCap = outerCap + innerCap;
-
+    final cap = math.min(20.0, width * 0.06);
     final midH = math.max(0.0, height - totalBevel * 2);
-    final midW = math.max(0.0, width - totalCap * 2);
+    final midW = math.max(0.0, width - cap * 2);
+
+    // Express anchorFraction relative to each band's height so EVERY vertical band
+    // shares the EXACT same vertical centerline of the capsule (y = height / 2).
+    final outerTopAnchorY = outerBevel > 0 ? (height / 2) / outerBevel : 0.5;
+    final innerTopAnchorY =
+        innerBevel > 0 ? ((height / 2) - outerBevel) / innerBevel : 0.5;
+    final innerBotAnchorY = innerBevel > 0
+        ? (-(height / 2 - totalBevel)) / innerBevel
+        : 0.5;
+    final outerBotAnchorY =
+        outerBevel > 0 ? (-(height / 2 - outerBevel)) / outerBevel : 0.5;
 
     return Stack(
       children: [
-        // Top outer bevel: strong flare + compression
+        // Top outer curved rim (1.22x convex flare, zero horizontal tear)
         Positioned(
           top: 0,
           left: 0,
           right: 0,
           height: outerBevel,
-          child: const ClipRect(
+          child: ClipRect(
             child: OpticalRefractionLens(
-              scaleX: 1.18,
-              scaleY: 0.28,
-              anchorFraction: Offset(0.5, 0.0),
-              child: SizedBox.expand(),
+              scaleX: 1.0,
+              scaleY: 1.22,
+              anchorFraction: Offset(0.5, outerTopAnchorY),
+              child: const SizedBox.expand(),
             ),
           ),
         ),
-        // Top inner bevel transition
+        // Top inner transition (1.12x)
         Positioned(
           top: outerBevel,
           left: 0,
           right: 0,
           height: innerBevel,
-          child: const ClipRect(
+          child: ClipRect(
             child: OpticalRefractionLens(
-              scaleX: 1.09,
-              scaleY: 0.58,
-              anchorFraction: Offset(0.5, 0.0),
-              child: SizedBox.expand(),
+              scaleX: 1.0,
+              scaleY: 1.12,
+              anchorFraction: Offset(0.5, innerTopAnchorY),
+              child: const SizedBox.expand(),
             ),
           ),
         ),
-        // Bottom outer bevel: reflected caustic edge
-        Positioned(
-          bottom: 0,
-          left: 0,
-          right: 0,
-          height: outerBevel,
-          child: const ClipRect(
-            child: OpticalRefractionLens(
-              scaleX: 1.18,
-              scaleY: -0.44,
-              anchorFraction: Offset(0.5, 1.0),
-              child: SizedBox.expand(),
-            ),
-          ),
-        ),
-        // Bottom inner bevel transition
+        // Bottom inner transition (1.12x)
         Positioned(
           bottom: outerBevel,
           left: 0,
           right: 0,
           height: innerBevel,
-          child: const ClipRect(
+          child: ClipRect(
             child: OpticalRefractionLens(
-              scaleX: 1.09,
-              scaleY: 0.58,
-              anchorFraction: Offset(0.5, 1.0),
-              child: SizedBox.expand(),
+              scaleX: 1.0,
+              scaleY: 1.12,
+              anchorFraction: Offset(0.5, innerBotAnchorY),
+              child: const SizedBox.expand(),
             ),
           ),
         ),
-        // Left curved end-cap (2 progressive steps)
+        // Bottom outer curved rim (1.22x convex flare, right-side up!)
+        Positioned(
+          bottom: 0,
+          left: 0,
+          right: 0,
+          height: outerBevel,
+          child: ClipRect(
+            child: OpticalRefractionLens(
+              scaleX: 1.0,
+              scaleY: 1.22,
+              anchorFraction: Offset(0.5, outerBotAnchorY),
+              child: const SizedBox.expand(),
+            ),
+          ),
+        ),
+        // Left rounded end-cap anchored at inner cap boundary (max 2-3px curve)
         if (midH > 0) ...[
           Positioned(
             top: totalBevel,
             left: 0,
-            width: outerCap,
+            width: cap,
             height: midH,
             child: const ClipRect(
               child: OpticalRefractionLens(
-                scaleX: 0.34,
-                scaleY: 1.18,
-                anchorFraction: Offset(0.0, 0.5),
+                scaleX: 1.14,
+                scaleY: 1.04,
+                anchorFraction: Offset(1.0, 0.5),
                 child: SizedBox.expand(),
               ),
             ),
           ),
-          Positioned(
-            top: totalBevel,
-            left: outerCap,
-            width: innerCap,
-            height: midH,
-            child: const ClipRect(
-              child: OpticalRefractionLens(
-                scaleX: 0.68,
-                scaleY: 1.10,
-                anchorFraction: Offset(0.0, 0.5),
-                child: SizedBox.expand(),
-              ),
-            ),
-          ),
-          // Right curved end-cap (2 progressive steps)
+          // Right rounded end-cap anchored at inner cap boundary
           Positioned(
             top: totalBevel,
             right: 0,
-            width: outerCap,
+            width: cap,
             height: midH,
             child: const ClipRect(
               child: OpticalRefractionLens(
-                scaleX: 0.34,
-                scaleY: 1.18,
-                anchorFraction: Offset(1.0, 0.5),
-                child: SizedBox.expand(),
-              ),
-            ),
-          ),
-          Positioned(
-            top: totalBevel,
-            right: outerCap,
-            width: innerCap,
-            height: midH,
-            child: const ClipRect(
-              child: OpticalRefractionLens(
-                scaleX: 0.68,
-                scaleY: 1.10,
-                anchorFraction: Offset(1.0, 0.5),
+                scaleX: 1.14,
+                scaleY: 1.04,
+                anchorFraction: Offset(0.0, 0.5),
                 child: SizedBox.expand(),
               ),
             ),
           ),
         ],
-        // Center crystal lens (clear magnification, zero blur)
+        // Center crystal glass core (subtle 1.04x lens magnification)
         if (midH > 0 && midW > 0)
           Positioned(
             top: totalBevel,
-            left: totalCap,
+            left: cap,
             width: midW,
             height: midH,
             child: const ClipRect(
               child: OpticalRefractionLens(
-                scaleX: 1.04,
-                scaleY: 1.08,
+                scaleX: 1.0,
+                scaleY: 1.04,
                 anchorFraction: Offset(0.5, 0.5),
                 child: SizedBox.expand(),
               ),
@@ -367,8 +350,8 @@ class _CircularDropletLenses extends StatelessWidget {
           child: ClipPath(
             clipper: _AnnularBevelClipper(inset: rim),
             child: const OpticalRefractionLens(
-              scaleX: 0.62,
-              scaleY: 0.62,
+              scaleX: 1.18,
+              scaleY: 1.18,
               anchorFraction: Offset(0.5, 0.5),
               child: SizedBox.expand(),
             ),
@@ -382,8 +365,8 @@ class _CircularDropletLenses extends StatelessWidget {
             height: innerH,
             child: const ClipOval(
               child: OpticalRefractionLens(
-                scaleX: 1.15,
-                scaleY: 1.15,
+                scaleX: 1.06,
+                scaleY: 1.06,
                 anchorFraction: Offset(0.5, 0.5),
                 child: SizedBox.expand(),
               ),
@@ -539,7 +522,6 @@ class _LiquidGlassRimPainter extends CustomPainter {
       Radius.circular(clampedRadius),
     );
 
-    // Single crisp outer specular glass rim (no second inner border container)
     final angle = (pointer.dx - 0.5) * 0.9;
     final rimPaint = Paint()
       ..style = PaintingStyle.stroke
