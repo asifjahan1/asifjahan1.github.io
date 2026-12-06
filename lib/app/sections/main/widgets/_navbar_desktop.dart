@@ -195,35 +195,47 @@ class _LiquidGlassLensPill extends StatelessWidget {
       margin: const EdgeInsets.symmetric(horizontal: 2, vertical: 1),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(22),
-        gradient: LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: isDark
-              ? [
-                  Colors.white.withValues(alpha: isHovering ? 0.18 : 0.12),
-                  primaryColor.withValues(alpha: 0.05),
-                  Colors.white.withValues(alpha: 0.04),
-                ]
-              : [
-                  Colors.white.withValues(alpha: 0.45),
-                  const Color(0xFFE0ECFF).withValues(alpha: 0.16),
-                  Colors.white.withValues(alpha: 0.28),
-                ],
-        ),
         border: Border.all(
           color: isDark
-              ? Colors.white.withValues(alpha: isHovering ? 0.55 : 0.38)
-              : Colors.white,
-          width: 1.15,
+              ? Colors.white.withValues(alpha: isHovering ? 0.65 : 0.45)
+              : Colors.white.withValues(alpha: 0.92),
+          width: 1.2,
         ),
         boxShadow: [
           BoxShadow(
-            color: (isDark ? primaryColor : const Color(0xFF6366F1))
-                .withValues(alpha: isHovering ? 0.28 : 0.16),
-            blurRadius: 14,
-            offset: const Offset(0, 3),
+            color: (isDark ? primaryColor : const Color(0xFF60A5FA))
+                .withValues(alpha: isHovering ? 0.25 : 0.14),
+            blurRadius: 12,
+            offset: const Offset(0, 2),
           ),
         ],
+      ),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(21),
+        child: OpticalRefractionLens(
+          scaleX: 1.07,
+          scaleY: 1.10,
+          child: Container(
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: isDark
+                    ? [
+                        Colors.white
+                            .withValues(alpha: isHovering ? 0.20 : 0.14),
+                        Colors.white.withValues(alpha: 0.02),
+                        Colors.white.withValues(alpha: 0.09),
+                      ]
+                    : [
+                        Colors.white.withValues(alpha: 0.48),
+                        Colors.white.withValues(alpha: 0.10),
+                        Colors.white.withValues(alpha: 0.28),
+                      ],
+              ),
+            ),
+          ),
+        ),
       ),
     );
   }
