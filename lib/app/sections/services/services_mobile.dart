@@ -5,34 +5,43 @@ class ServiceMobile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      children: [
-        const CustomSectionHeading(text: '\nWhat Flutter can do?'),
-        Space.y(3.w)!,
-        Padding(
-          padding: EdgeInsets.symmetric(horizontal: 10.w),
-          child: CustomSectionSubHeading(text: servicesSubHeading),
-        ),
-        Space.y(5.w)!,
-        CarouselSlider.builder(
-          itemCount: servicesUtils.length,
-          itemBuilder: (BuildContext context, int itemIndex, int realIndex) =>
-              Padding(
-            padding: EdgeInsets.symmetric(vertical: 0.5.w),
-            child: _ServiceCard(service: servicesUtils[itemIndex]),
+    return Padding(
+      padding: const EdgeInsets.only(top: 16, bottom: 24),
+      child: Column(
+        children: [
+          const CustomSectionHeading(text: '\nWhat Flutter can do?'),
+          const SizedBox(height: 10),
+          Padding(
+            padding: EdgeInsets.symmetric(horizontal: 8.w),
+            child: CustomSectionSubHeading(text: servicesSubHeading),
           ),
-          options: CarouselOptions(
-            viewportFraction: Responsive.isTablet(context) ? 0.6 : 0.78,
-            height: 300,
-            autoPlay: true,
-            autoPlayInterval: const Duration(seconds: 5),
-            enlargeCenterPage: true,
-            autoPlayCurve: Curves.fastOutSlowIn,
-            autoPlayAnimationDuration: const Duration(milliseconds: 800),
-            enableInfiniteScroll: false,
-          ),
-        )
-      ],
+          const SizedBox(height: 20),
+          CarouselSlider.builder(
+            itemCount: servicesUtils.length,
+            itemBuilder: (BuildContext context, int itemIndex, int realIndex) =>
+                Padding(
+              padding: const EdgeInsets.symmetric(vertical: 6),
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: _ServiceCard(
+                  service: servicesUtils[itemIndex],
+                  index: itemIndex,
+                ),
+              ),
+            ),
+            options: CarouselOptions(
+              viewportFraction: Responsive.isTablet(context) ? 0.56 : 0.78,
+              height: 330,
+              autoPlay: true,
+              autoPlayInterval: const Duration(seconds: 5),
+              enlargeCenterPage: true,
+              autoPlayCurve: Curves.fastOutSlowIn,
+              autoPlayAnimationDuration: const Duration(milliseconds: 800),
+              enableInfiniteScroll: false,
+            ),
+          )
+        ],
+      ),
     );
   }
 }

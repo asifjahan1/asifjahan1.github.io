@@ -10,31 +10,39 @@ class ServiceDesktop extends StatefulWidget {
 class ServiceDesktopState extends State<ServiceDesktop> {
   @override
   Widget build(BuildContext context) {
-    double height = MediaQuery.of(context).size.height;
-    double width = MediaQuery.of(context).size.width;
+    final size = MediaQuery.of(context).size;
 
     return Container(
-      padding: EdgeInsets.symmetric(horizontal: width / 8)
-          .copyWith(bottom: height * 0.2),
+      padding: EdgeInsets.symmetric(
+        horizontal: size.width > 1240 ? size.width * 0.08 : size.width * 0.05,
+      ).copyWith(top: 32, bottom: 56),
       child: Column(
         children: [
           const CustomSectionHeading(text: '\nWhat I can do?'),
-          Space.y(1.w)!,
-          CustomSectionSubHeading(text: servicesSubHeading),
-          Space.y(2.w)!,
+          const SizedBox(height: 10),
+          ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 720),
+            child: CustomSectionSubHeading(text: servicesSubHeading),
+          ),
+          SizedBox(height: 2.5.w),
           Wrap(
-            spacing: width * 0.03,
-            runSpacing: height * 0.05,
-            alignment: WrapAlignment.start,
+            spacing: 24,
+            runSpacing: 24,
+            alignment: WrapAlignment.center,
             crossAxisAlignment: WrapCrossAlignment.start,
             children: servicesUtils
                 .asMap()
                 .entries
                 .map(
-                  (e) => _ServiceCard(service: e.value),
+                  (e) => EntranceFader(
+                    offset: const Offset(0, 28),
+                    delay: Duration(milliseconds: 100 * e.key),
+                    duration: const Duration(milliseconds: 500),
+                    child: _ServiceCard(service: e.value, index: e.key),
+                  ),
                 )
                 .toList(),
-          )
+          ),
         ],
       ),
     );

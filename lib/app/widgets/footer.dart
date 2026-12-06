@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:portfolio_website/changes/links.dart';
+import 'package:portfolio_website/core/color/colors.dart';
+import 'package:portfolio_website/core/configs/configs.dart';
 import 'package:portfolio_website/core/util/constants.dart';
 
 class Footer extends StatelessWidget {
@@ -7,25 +9,41 @@ class Footer extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    double height = MediaQuery.of(context).size.height;
-    double width = MediaQuery.of(context).size.width;
+    final theme = Theme.of(context);
     return Container(
-      margin: EdgeInsets.fromLTRB(0, height * 0.05, 0, 0),
-      height: height * 0.07,
-      width: width,
+      margin: const EdgeInsets.only(top: 28),
+      padding: const EdgeInsets.symmetric(vertical: 22, horizontal: 16),
+      width: double.infinity,
+      decoration: BoxDecoration(
+        border: Border(
+          top: BorderSide(
+            color: theme.textColor.withValues(alpha: 0.10),
+          ),
+        ),
+      ),
       child: Center(
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
+        child: Wrap(
+          alignment: WrapAlignment.center,
+          crossAxisAlignment: WrapCrossAlignment.center,
           children: [
-            const Text("Developed by "),
+            Text(
+              "Developed by ",
+              style: TextStyle(color: theme.textColor.withValues(alpha: 0.78)),
+            ),
             InkWell(
               onTap: () => openURL(gitHub),
               child: const Text(
-                " Asif",
-                style: TextStyle(fontWeight: FontWeight.bold),
+                "Asif",
+                style: TextStyle(
+                  fontWeight: FontWeight.w700,
+                  color: primaryColor,
+                ),
               ),
             ),
-            const Text(" © 2024"),
+            Text(
+              " © 2026",
+              style: TextStyle(color: theme.textColor.withValues(alpha: 0.78)),
+            ),
           ],
         ),
       ),

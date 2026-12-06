@@ -1,9 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:portfolio_website/core/animations/entrance_fader.dart';
 import 'package:portfolio_website/core/color/colors.dart';
 import 'package:portfolio_website/core/providers/scroll_provider.dart';
 import 'package:provider/provider.dart';
-import 'package:sizer/sizer.dart';
 
 class ArrowOnTop extends StatefulWidget {
   const ArrowOnTop({super.key});
@@ -14,55 +12,57 @@ class ArrowOnTop extends StatefulWidget {
 
 class ArrowOnTopState extends State<ArrowOnTop> {
   bool isHover = false;
+
   @override
   Widget build(BuildContext context) {
     final scrollProvider = Provider.of<ScrollProvider>(context);
+    final visible = scrollProvider.scrollOffset > 220;
 
     return Positioned(
-      bottom: 100,
-      right: -7,
-      child: EntranceFader(
-        offset: const Offset(0, 20),
-        child: Padding(
-          padding:
-              EdgeInsets.only(top: MediaQuery.of(context).size.height * 0.025),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.end,
-            children: [
-              InkWell(
-                borderRadius: BorderRadius.circular(8.0),
+      bottom: 28,
+      right: 20,
+      child: IgnorePointer(
+        ignoring: !visible,
+        child: AnimatedOpacity(
+          opacity: visible ? 1.0 : 0.0,
+          duration: const Duration(milliseconds: 260),
+          child: AnimatedSlide(
+            offset: visible ? Offset.zero : const Offset(0, 0.5),
+            duration: const Duration(milliseconds: 260),
+            curve: Curves.easeOutCubic,
+            child: MouseRegion(
+              cursor: SystemMouseCursors.click,
+              onEnter: (_) => setState(() => isHover = true),
+              onExit: (_) => setState(() => isHover = false),
+              child: GestureDetector(
                 onTap: () => scrollProvider.jumpTo(0),
-                onHover: (isHovering) {
-                  if (isHovering) {
-                    setState(() => isHover = true);
-                  } else {
-                    setState(() => isHover = false);
-                  }
-                },
-                child: Container(
+                child: AnimatedContainer(
+                  duration: const Duration(milliseconds: 200),
+                  width: 48,
+                  height: 48,
                   decoration: BoxDecoration(
-                    gradient: isHover ? buttonGradi : pinkpurple,
-                    borderRadius: const BorderRadius.only(
-                      topLeft: Radius.circular(8.0),
-                      bottomLeft: Radius.circular(8.0),
+                    shape: BoxShape.circle,
+                    gradient: isHover ? emberCyanGradient : pinkpurple,
+                    border: Border.all(
+                      color: Colors.white.withValues(alpha: 0.25),
                     ),
-                    boxShadow: isHover
-                        ? [
-                            const BoxShadow(
-                              blurRadius: 12.0,
-                              offset: Offset(2.0, 3.0),
-                            )
-                          ]
-                        : null,
+                    boxShadow: [
+                      BoxShadow(
+                        color: (isHover ? primaryColor : secondaryColor)
+                            .withValues(alpha: 0.45),
+                        blurRadius: isHover ? 22 : 14,
+                        offset: const Offset(0, 4),
+                      ),
+                    ],
                   ),
-                  child: Icon(
-                    Icons.arrow_drop_up_outlined,
-                    color: isHover ? blackColor : whiteColor,
-                    size: 5.h,
+                  child: const Icon(
+                    Icons.keyboard_arrow_up_rounded,
+                    color: Colors.white,
+                    size: 28,
                   ),
                 ),
               ),
-            ],
+            ),
           ),
         ),
       ),

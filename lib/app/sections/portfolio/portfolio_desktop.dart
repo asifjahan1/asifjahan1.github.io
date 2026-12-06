@@ -1,13 +1,11 @@
 import 'package:flutter/material.dart';
-import 'package:portfolio_website/app/utils/project_utils.dart';
+import 'package:portfolio_website/app/sections/portfolio/widgets/spatial_project_theater.dart';
 import 'package:portfolio_website/app/widgets/custom_text_heading.dart';
+import 'package:portfolio_website/app/widgets/magnetic_glow_button.dart';
 import 'package:portfolio_website/changes/links.dart';
 import 'package:portfolio_website/changes/strings.dart';
-import 'package:portfolio_website/core/configs/others/space.dart';
 import 'package:portfolio_website/core/util/constants.dart';
 import 'package:sizer/sizer.dart';
-
-import 'widgets/project_card.dart';
 
 class PortfolioDesktop extends StatefulWidget {
   const PortfolioDesktop({super.key});
@@ -19,41 +17,27 @@ class PortfolioDesktop extends StatefulWidget {
 class _PortfolioDesktopState extends State<PortfolioDesktop> {
   @override
   Widget build(BuildContext context) {
-    Size size = MediaQuery.of(context).size;
+    final size = MediaQuery.of(context).size;
     return Container(
-      padding: EdgeInsets.symmetric(horizontal: size.width / 8),
+      padding: EdgeInsets.symmetric(
+        horizontal: size.width > 1240 ? size.width * 0.08 : size.width * 0.05,
+      ).copyWith(top: 40, bottom: 56),
       child: Column(
         children: [
           const CustomSectionHeading(text: "\nProjects"),
-          Space.y(1.w)!,
-          CustomSectionSubHeading(text: protfolioSubHeading),
-          Space.y(2.w)!,
-          Wrap(
-            alignment: WrapAlignment.start,
-            crossAxisAlignment: WrapCrossAlignment.start,
-            runSpacing: 3.w,
-            children: projectUtils
-                .asMap()
-                .entries
-                .map(
-                  (e) => ProjectCard(project: e.value),
-                )
-                .toList(),
+          const SizedBox(height: 10),
+          ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 720),
+            child: CustomSectionSubHeading(text: protfolioSubHeading),
           ),
-          Space.y(3.w)!,
-          OutlinedButton(
-            onPressed: () => openURL(gitHub),
-            child: const Padding(
-              padding: EdgeInsets.all(8.0),
-              child: Text(
-                'See More',
-                style: TextStyle(
-                  fontSize: 20,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-            ),
-          )
+          SizedBox(height: 2.5.w),
+          const SpatialProjectTheater(),
+          SizedBox(height: 2.5.w),
+          MagneticGlowButton(
+            label: 'See More',
+            icon: Icons.open_in_new_rounded,
+            onTap: () => openURL(gitHub),
+          ),
         ],
       ),
     );

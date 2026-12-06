@@ -5,51 +5,61 @@ import 'package:portfolio_website/core/configs/configs.dart';
 import 'package:portfolio_website/core/providers/scroll_provider.dart';
 import 'package:provider/provider.dart';
 
-class NavBarActionButton extends StatefulWidget {
+class NavBarActionButton extends StatelessWidget {
   final String label;
   final int index;
+  final bool isActive;
+  final bool isHovered;
+  final ValueChanged<bool>? onHoverChanged;
+
   const NavBarActionButton({
     super.key,
     required this.label,
     required this.index,
+    this.isActive = false,
+    this.isHovered = false,
+    this.onHoverChanged,
   });
 
   @override
-  State<NavBarActionButton> createState() => _NavBarActionButtonState();
-}
-
-class _NavBarActionButtonState extends State<NavBarActionButton> {
-  bool isHover = false;
-  @override
   Widget build(BuildContext context) {
-    final scrollProvider = Provider.of<ScrollProvider>(context);
-    // theme
-    var theme = Theme.of(context);
+    final scrollProvider = Provider.of<ScrollProvider>(context, listen: false);
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+    final highlighted = isHovered || isActive;
+
     return EntranceFader(
       offset: const Offset(0, -10),
-      delay: const Duration(milliseconds: 1000),
-      duration: const Duration(milliseconds: 250),
-      child: Container(
-        margin: const EdgeInsets.symmetric(horizontal: 5),
-        decoration: BoxDecoration(
-          gradient: isHover ? pinkpurple : null,
-          borderRadius: BorderRadius.circular(5.0),
-        ),
-        child: InkWell(
-          onHover: (value) {
-            setState(() => isHover = value);
-          },
-          onTap: () {
-            scrollProvider.jumpTo(widget.index);
-          },
-          child: Padding(
-            padding: EdgeInsets.symmetric(
-              horizontal: MediaQuery.of(context).size.width > 1200 ? 20 : 12,
-              vertical: 10,
-            ),
-            child: Text(
-              widget.label,
-              style: TextStyle(color: theme.textColor),
+      delay: Duration(milliseconds: 100 + index * 70),
+      duration: const Duration(milliseconds: 350),
+      child: MouseRegion(
+        cursor: SystemMouseCursors.click,
+        onEnter: (_) => onHoverChanged?.call(true),
+        onExit: (_) => onHoverChanged?.call(false),
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: () => scrollProvider.jumpTo(index),
+          child: Center(
+            child: AnimatedDefaultTextStyle(
+              duration: const Duration(milliseconds: 200),
+              style: TextStyle(
+                fontFamily: 'Poppins',
+                fontSize: 13,
+                letterSpacing: 0.9,
+                fontWeight: highlighted ? FontWeight.w700 : FontWeight.w500,
+                color: highlighted
+                    ? (isDark ? Colors.white : const Color(0xFF0F172A))
+                    : theme.textColor.withValues(alpha: isDark ? 0.78 : 0.72),
+                shadows: isDark && highlighted
+                    ? [
+                        Shadow(
+                          color: primaryColor.withValues(alpha: 0.55),
+                          blurRadius: 10,
+                        ),
+                      ]
+                    : null,
+              ),
+              child: Text(label),
             ),
           ),
         ),

@@ -141,8 +141,7 @@ void main() {
         expect(tester.takeException(), isNull);
         expect(find.text("I'm Md. Asif Jahan,"), findsOneWidget);
 
-        // Advance past EntranceFader delayed timers so no pending timers remain.
-        await tester.pump(const Duration(seconds: 3));
+        await tester.pump(const Duration(seconds: 2));
         expect(tester.takeException(), isNull);
       });
     }
@@ -191,12 +190,65 @@ void main() {
           ),
         );
 
-        await tester.pump(const Duration(milliseconds: 500));
+        await tester.pump(const Duration(milliseconds: 600));
         expect(tester.takeException(), isNull);
-        expect(find.text('Hire!'), findsOneWidget);
-        expect(find.text('See More'), findsOneWidget);
+        expect(find.text('HIRE!'), findsOneWidget);
+        expect(find.text('SEE MORE'), findsOneWidget);
+        expect(find.text('MD. ASIF JAHAN'), findsOneWidget);
       });
     }
+
+    testWidgets(
+        '3D Project Theater switches modes and opens Project Detail Modal',
+        (tester) async {
+      tester.view.physicalSize = const Size(1280, 900);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+
+      await tester.pumpWidget(
+        BlocProvider<ThemeCubit>(
+          create: (_) => ThemeCubit(),
+          child: Sizer(
+            builder: (context, orientation, deviceType) {
+              return MaterialApp(
+                theme: AppTheme.themeData(true, context),
+                home: Scaffold(
+                  body: Builder(
+                    builder: (context) {
+                      App.init(context);
+                      return const SingleChildScrollView(child: Portfolio());
+                    },
+                  ),
+                ),
+              );
+            },
+          ),
+        ),
+      );
+      await tester.pump(const Duration(milliseconds: 500));
+
+      // Switch to Orbital Ring View
+      await tester.ensureVisible(find.text('Orbital Ring View'));
+      await tester.tap(find.text('Orbital Ring View'));
+      await tester.pump(const Duration(milliseconds: 300));
+      expect(find.text('Flutter & Web Architect'), findsOneWidget);
+
+      // Inspect active project modal
+      await tester.ensureVisible(find.text('Inspect Project'));
+      await tester.tap(find.text('Inspect Project'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 400));
+      expect(find.text('KEY HIGHLIGHTS'), findsOneWidget);
+      expect(find.text('VIEW SOURCE CODE'), findsOneWidget);
+
+      // Cycle to next project in modal
+      await tester.tap(find.byTooltip('Next project'));
+      await tester.pump(const Duration(milliseconds: 350));
+      expect(find.text('02 / 04'), findsOneWidget);
+
+      expect(tester.takeException(), isNull);
+    });
 
     testWidgets('Mobile drawer opens and toggles theme mode', (tester) async {
       tester.view.physicalSize = const Size(390, 844);
@@ -205,9 +257,9 @@ void main() {
       addTearDown(tester.view.resetDevicePixelRatio);
 
       await tester.pumpWidget(const MySite());
-      await tester.pump(const Duration(seconds: 3));
+      await tester.pump(const Duration(seconds: 2));
 
-      await tester.tap(find.byIcon(Icons.menu));
+      await tester.tap(find.byIcon(Icons.menu_rounded));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 500));
       expect(find.text('Dark Mode'), findsOneWidget);
@@ -217,6 +269,28 @@ void main() {
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 300));
       expect(find.text('Light Mode'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('Desktop Liquid Glass navbar renders and toggles theme',
+        (tester) async {
+      tester.view.physicalSize = const Size(1280, 900);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+
+      await tester.pumpWidget(const MySite());
+      await tester.pump(const Duration(seconds: 2));
+
+      expect(find.text('HOME'), findsOneWidget);
+      expect(find.text('SERVICES'), findsOneWidget);
+      expect(find.text('WORKS'), findsOneWidget);
+      expect(find.text('CONTACT'), findsOneWidget);
+
+      await tester.tap(find.byIcon(Icons.light_mode_rounded));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+      expect(find.byIcon(Icons.dark_mode_rounded), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
   });
