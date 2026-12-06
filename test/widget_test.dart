@@ -287,7 +287,22 @@ void main() {
       await tester.pump(const Duration(seconds: 2));
 
       expect(find.byType(LiquidGlassContainer), findsOneWidget);
-      expect(find.byType(OpticalRefractionLens), findsWidgets);
+      expect(find.byType(LiquidGlassBackdropScope), findsOneWidget);
+
+      final shaderRender = tester.renderObject<RenderLiquidGlassShader>(
+        find.byWidgetPredicate((w) =>
+            w is SingleChildRenderObjectWidget &&
+            w.runtimeType.toString() == '_LiquidGlassShaderSurface'),
+      );
+      expect(shaderRender.didPaintShader, isTrue,
+          reason:
+              'Expected RenderLiquidGlassShader inside MySite() to paint the GLSL shader on live frames');
+
+      // Scroll down so hero text passes behind the Liquid Glass navbar and verify shader still paints
+      await tester.drag(find.byType(SingleChildScrollView), const Offset(0, -140));
+      await tester.pump();
+      expect(shaderRender.didPaintShader, isTrue,
+          reason: 'Expected GLSL shader to stay active during live scroll');
 
       expect(find.text('HOME'), findsOneWidget);
       expect(find.text('SERVICES'), findsOneWidget);
@@ -302,114 +317,54 @@ void main() {
     });
 
     testWidgets(
-        'LiquidGlassContainer OpticalRefractionLens smoothly bends backdrop without inversion',
-        (tester) async {
-      tester.view.physicalSize = const Size(240, 120);
-      tester.view.devicePixelRatio = 1.0;
-      addTearDown(tester.view.resetPhysicalSize);
-      addTearDown(tester.view.resetDevicePixelRatio);
-
-      final boundaryKey = GlobalKey();
-      await tester.pumpWidget(
-        MaterialApp(
-          theme: ThemeData.dark(),
-          home: Scaffold(
-            body: RepaintBoundary(
-              key: boundaryKey,
-              child: SizedBox(
-                width: 240,
-                height: 120,
-                child: Stack(
-                  children: [
-                    Container(color: Colors.black),
-                    // Bright cyan horizontal stripe right at top bevel y=30..36
-                    Positioned(
-                      left: 0,
-                      top: 34,
-                      width: 240,
-                      height: 8,
-                      child: Container(color: const Color(0xFF00AAFF)),
-                    ),
-                    // LiquidGlass pill over x=20..220, y=30..90 (centerY=60)
-                    const Positioned(
-                      left: 20,
-                      top: 30,
-                      width: 200,
-                      height: 60,
-                      child: LiquidGlassContainer(
-                        borderRadius: 30,
-                        child: SizedBox.expand(),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ),
-        ),
-      );
-      await tester.pump();
-
-      final ByteData? bytes = await tester.runAsync<ByteData?>(() async {
-        final boundary = boundaryKey.currentContext!.findRenderObject()!
-            as RenderRepaintBoundary;
-        final image = await boundary.toImage(pixelRatio: 1.0);
-        return image.toByteData(format: ui.ImageByteFormat.rawRgba);
-      });
-
-      expect(bytes, isNotNull);
-      int blueAt(int x, int y) {
-        final idx = (y * 240 + x) * 4;
-        return bytes!.getUint8(idx + 2);
-      }
-
-      // Stripe starts at y=34 (26px above centerY=60).
-      // Top bevel scaleY=1.22 projects y=34 outward to y = 60 - 26*1.22 = 28.3 (reaches y=31!).
-      // Outside the glass at x=10, y=31 is pure black; inside top bevel at x=120, y=31 is bright blue!
-      final outsideBlue = blueAt(10, 31);
-      final bevelBlue = blueAt(120, 31);
-      expect(bevelBlue, greaterThan(outsideBlue + 40),
-          reason:
-              'Expected smooth convex top bevel to expand stripe upward: bevelBlue=$bevelBlue vs outsideBlue=$outsideBlue');
-    });
-
-    testWidgets(
-        'LiquidGlassContainer refracts behind Scaffold.appBar at 2x Retina DPR',
+        'LiquidGlassContainer GLSL shader loads and refracts backdrop inside LiquidGlassBackdropScope',
         (tester) async {
       tester.view.physicalSize = const Size(800, 320);
       tester.view.devicePixelRatio = 2.0;
       addTearDown(tester.view.resetPhysicalSize);
       addTearDown(tester.view.resetDevicePixelRatio);
 
+      final backdropKey = GlobalKey();
       final boundaryKey = GlobalKey();
+      await tester.runAsync(() async {
+        await ui.FragmentProgram.fromAsset('shaders/liquid_glass.frag');
+      });
+
       await tester.pumpWidget(
         RepaintBoundary(
           key: boundaryKey,
           child: MaterialApp(
             theme: ThemeData.dark(),
             home: Scaffold(
-              extendBodyBehindAppBar: true,
-              appBar: const PreferredSize(
-                preferredSize: Size.fromHeight(80),
-                child: Padding(
-                  padding: EdgeInsets.symmetric(horizontal: 24, vertical: 10),
-                  child: LiquidGlassContainer(
-                    borderRadius: 30,
-                    height: 60,
-                    child: SizedBox.expand(),
-                  ),
-                ),
-              ),
               body: Stack(
                 children: [
-                  Container(color: Colors.black),
-                  // Horizontal stripe at y=14..22 inside top bevel (navbar y=10..70, centerY=40)
+                  RepaintBoundary(
+                    key: backdropKey,
+                    child: Stack(
+                      children: [
+                        Container(color: Colors.black),
+                        Positioned(
+                          left: 0,
+                          top: 10,
+                          width: 400,
+                          height: 5,
+                          child: Container(color: const Color(0xFF00AAFF)),
+                        ),
+                      ],
+                    ),
+                  ),
                   Positioned(
-                    left: 0,
-                    top: 15,
-                    width: 400,
-                    height: 8,
-                    child: Container(color: const Color(0xFF00AAFF)),
+                    top: 10,
+                    left: 24,
+                    right: 24,
+                    child: LiquidGlassBackdropScope(
+                      backdropKey: backdropKey,
+                      child: const LiquidGlassContainer(
+                        borderRadius: 30,
+                        height: 60,
+                        child: SizedBox.expand(),
+                      ),
+                    ),
                   ),
                 ],
               ),
@@ -418,6 +373,7 @@ void main() {
         ),
       );
       await tester.pump();
+      await tester.pump(const Duration(milliseconds: 50));
 
       final ByteData? bytes = await tester.runAsync<ByteData?>(() async {
         final boundary = boundaryKey.currentContext!.findRenderObject()!
@@ -434,14 +390,15 @@ void main() {
         return bytes!.getUint8(idx + 2);
       }
 
-      // Stripe starts at y=15 (25px above navbar centerY=40).
-      // Top bevel scaleY=1.22 bends y=15 outward to y = 40 - 25*1.22 = 9.5 -> y=12 inside pill is bright blue,
-      // while at x=10 outside the pill, y=12 is pure black!
-      final outsideBlue = blueAtLogical(10, 12);
-      final bevelBlue = blueAtLogical(200, 12);
-      expect(bevelBlue, greaterThan(outsideBlue + 40),
+      // Stripe is at y=10..15 (right along the top rim of the pill at y=10..70).
+      // At y=17 (dist=7 inside the 16px top bevel), the GLSL dome pulls sampleY upward into y=10..15,
+      // so y=17 inside the pill (x=200) is bright blue while y=17 outside the pill (x=10) is pure black!
+      final outsideBlue = blueAtLogical(10, 17);
+      final refractedBlue = blueAtLogical(200, 17);
+      expect(refractedBlue, greaterThan(outsideBlue + 40),
           reason:
-              'Expected 2x Retina Scaffold appBar convex refraction: bevelBlue=$bevelBlue vs outsideBlue=$outsideBlue');
+              'Expected GLSL bevel refraction to curve stripe cleanly: refractedBlue=$refractedBlue vs outsideBlue=$outsideBlue');
+      expect(tester.takeException(), isNull);
     });
   });
 }

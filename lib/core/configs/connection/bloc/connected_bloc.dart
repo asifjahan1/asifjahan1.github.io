@@ -23,6 +23,7 @@ class ConnectedBloc extends Bloc<ConnectedEvent, ConnectedState> {
               result == ConnectivityResult.ethernet ||
               result == ConnectivityResult.vpn,
         );
+        if (isClosed) return;
         if (hasConnection) {
           add(OnConnectedEvent());
         } else {

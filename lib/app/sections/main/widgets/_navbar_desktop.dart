@@ -34,10 +34,10 @@ class _NavbarDesktopState extends State<_NavbarDesktop> {
                 ),
                 // Single unified iOS Liquid Glass Navbar container
                 child: LiquidGlassContainer(
-                  borderRadius: 34,
+                  borderRadius: 50,
                   padding: const EdgeInsets.symmetric(
-                    horizontal: 20,
-                    vertical: 7,
+                    horizontal: 18,
+                    vertical: 5,
                   ),
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
@@ -50,7 +50,7 @@ class _NavbarDesktopState extends State<_NavbarDesktop> {
                             child: const Padding(
                               padding: EdgeInsets.symmetric(
                                 horizontal: 6,
-                                vertical: 4,
+                                vertical: 2,
                               ),
                               child: NavBarLogo(),
                             ),
@@ -58,7 +58,7 @@ class _NavbarDesktopState extends State<_NavbarDesktop> {
                           const Spacer(),
                           SizedBox(
                             width: itemWidth * NavBarUtils.names.length,
-                            height: 40,
+                            height: 36,
                             child: Stack(
                               children: [
                                 AnimatedPositioned(
@@ -67,7 +67,7 @@ class _NavbarDesktopState extends State<_NavbarDesktop> {
                                   left: targetIndex * itemWidth,
                                   top: 0,
                                   width: itemWidth,
-                                  height: 40,
+                                  height: 36,
                                   child: _LiquidGlassLensPill(
                                     isDark: isDark,
                                     isHovering: _hoveredIndex != null,
@@ -80,7 +80,7 @@ class _NavbarDesktopState extends State<_NavbarDesktop> {
                                       .map(
                                         (e) => SizedBox(
                                           width: itemWidth,
-                                          height: 40,
+                                          height: 36,
                                           child: NavBarActionButton(
                                             label: e.value,
                                             index: e.key,
@@ -198,8 +198,7 @@ class _InlineThemeButtonState extends State<_InlineThemeButton> {
                     : Icons.dark_mode_rounded,
                 key: ValueKey(widget.isDark),
                 size: 20,
-                color:
-                    widget.isDark ? Colors.white : const Color(0xFF1E1B4B),
+                color: widget.isDark ? Colors.white : const Color(0xFF1E1B4B),
               ),
             ),
           ),
@@ -248,8 +247,7 @@ class _LiquidGlassLensPill extends StatelessWidget {
               end: Alignment.bottomCenter,
               colors: isDark
                   ? [
-                      Colors.white
-                          .withValues(alpha: isHovering ? 0.22 : 0.16),
+                      Colors.white.withValues(alpha: isHovering ? 0.22 : 0.16),
                       Colors.white.withValues(alpha: 0.03),
                       Colors.white.withValues(alpha: 0.10),
                     ]
@@ -290,7 +288,8 @@ class _NavBarTablet extends StatelessWidget {
               child: Row(
                 children: [
                   IconButton(
-                    onPressed: () => drawerProvider.key.currentState?.openDrawer(),
+                    onPressed: () =>
+                        drawerProvider.key.currentState?.openDrawer(),
                     icon: Icon(
                       Icons.menu_rounded,
                       size: 22,
