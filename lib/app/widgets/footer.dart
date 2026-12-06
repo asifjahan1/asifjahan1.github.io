@@ -41,7 +41,7 @@ class Footer extends StatelessWidget {
               ),
             ),
             Text(
-              " © 2026",
+              ' © ${DateTime.now().year}',
               style: TextStyle(color: theme.textColor.withValues(alpha: 0.78)),
             ),
           ],

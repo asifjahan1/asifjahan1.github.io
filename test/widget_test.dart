@@ -199,6 +199,7 @@ void main() {
         expect(find.text('HIRE!'), findsOneWidget);
         expect(find.text('SEE MORE'), findsOneWidget);
         expect(find.text('MD. ASIF JAHAN'), findsOneWidget);
+        expect(find.text(' © ${DateTime.now().year}'), findsOneWidget);
       });
     }
 
