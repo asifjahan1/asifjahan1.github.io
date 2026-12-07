@@ -37,7 +37,6 @@ class _PortfolioPortalStageState extends State<PortfolioPortalStage>
   bool _measureScheduled = false;
 
   Offset _pointer = const Offset(0.5, 0.5);
-  double _arenaPan = 0.0;
   int? _hoveredRingTile;
   int? _hoveredArenaTile;
   int _selectedProject = 0;
@@ -205,33 +204,21 @@ class _PortfolioPortalStageState extends State<PortfolioPortalStage>
                     _hoveredRingTile = null;
                     _hoveredArenaTile = null;
                   }),
-                  child: GestureDetector(
-                    behavior: HitTestBehavior.translucent,
-                    onHorizontalDragUpdate: rawProgress > 0.35
-                        ? (details) {
-                            setState(() {
-                              _arenaPan =
-                                  (_arenaPan + details.delta.dx * 0.0045)
-                                      .clamp(-0.95, 0.95);
-                            });
-                          }
-                        : null,
-                    child: AnimatedBuilder(
-                      animation: _ambientController,
-                      builder: (context, _) {
-                        return _buildPortalScene(
-                          context: context,
-                          width: width,
-                          height: viewportHeight,
-                          isDark: isDark,
-                          isMobile: isMobile,
-                          isTablet: isTablet,
-                          progress: rawProgress,
-                          animValue: _ambientController.value,
-                          diveDistance: diveDistance,
-                        );
-                      },
-                    ),
+                  child: AnimatedBuilder(
+                    animation: _ambientController,
+                    builder: (context, _) {
+                      return _buildPortalScene(
+                        context: context,
+                        width: width,
+                        height: viewportHeight,
+                        isDark: isDark,
+                        isMobile: isMobile,
+                        isTablet: isTablet,
+                        progress: rawProgress,
+                        animValue: _ambientController.value,
+                        diveDistance: diveDistance,
+                      );
+                    },
                   ),
                 ),
               ),
@@ -309,9 +296,6 @@ class _PortfolioPortalStageState extends State<PortfolioPortalStage>
                   isDark: isDark,
                   isMobile: isMobile,
                   isTablet: isTablet,
-                  animValue: animValue,
-                  pointer: _pointer,
-                  arenaPan: _arenaPan,
                   hoveredTile: _hoveredArenaTile,
                   selectedProject: _selectedProject,
                   onHoverTile: (tile) =>
@@ -319,12 +303,6 @@ class _PortfolioPortalStageState extends State<PortfolioPortalStage>
                   onSelectTile: (idx, projectIdx) {
                     setState(() => _selectedProject = projectIdx);
                     ProjectDetailModal.show(context, projectIdx);
-                  },
-                  onSelectDockProject: (projectIdx) {
-                    setState(() {
-                      _selectedProject = projectIdx;
-                      _arenaPan = (1.5 - projectIdx) * 0.22;
-                    });
                   },
                   onReplayPortal: () => _animateToStageOffset(0.0),
                   onExploreContact: () {
@@ -942,14 +920,10 @@ class _PanoramicArenaView extends StatelessWidget {
   final bool isDark;
   final bool isMobile;
   final bool isTablet;
-  final double animValue;
-  final Offset pointer;
-  final double arenaPan;
   final int? hoveredTile;
   final int selectedProject;
   final void Function(int? tileId) onHoverTile;
   final void Function(int tileId, int projectIndex) onSelectTile;
-  final ValueChanged<int> onSelectDockProject;
   final VoidCallback onReplayPortal;
   final VoidCallback onExploreContact;
 
@@ -959,88 +933,73 @@ class _PanoramicArenaView extends StatelessWidget {
     required this.isDark,
     required this.isMobile,
     required this.isTablet,
-    required this.animValue,
-    required this.pointer,
-    required this.arenaPan,
     required this.hoveredTile,
     required this.selectedProject,
     required this.onHoverTile,
     required this.onSelectTile,
-    required this.onSelectDockProject,
     required this.onReplayPortal,
     required this.onExploreContact,
   });
 
   @override
   Widget build(BuildContext context) {
-    final topPad = isMobile ? 76.0 : 94.0;
-    final bottomHudHeight = isMobile ? 76.0 : 68.0;
+    final topPad = isMobile ? 64.0 : 82.0;
+    final crestY = height * 0.77;
     final stageTop = topPad;
-    final stageHeight = math.max(360.0, height - stageTop - bottomHudHeight);
+    final wallHeight = math.max(300.0, (height * 0.72) - stageTop);
     final stageCenterX = width / 2;
-    final stageCenterY = stageTop + stageHeight * 0.51;
 
     final cardW = isMobile
-        ? (width * 0.34).clamp(112.0, 152.0)
+        ? (width * 0.25).clamp(84.0, 124.0)
         : isTablet
-            ? (width * 0.235).clamp(165.0, 220.0)
-            : (width * 0.19).clamp(195.0, 270.0);
-    final cardH = cardW * 0.60;
+            ? (width * 0.205).clamp(150.0, 200.0)
+            : (width * 0.185).clamp(180.0, 260.0);
+    final cardH = cardW * 0.58;
 
-    final tiltX = (pointer.dy - 0.5) * 0.14;
-    final tiltY = (pointer.dx - 0.5) * 0.18;
-
-    final autoDrift = math.sin(animValue * 2 * math.pi) * 0.10;
-    final panAngle = arenaPan + autoDrift - (pointer.dx - 0.5) * 0.26;
+    // Stationary 3x5 curved cylindrical theater wall matching reference #2 (zero movement)
+    final rowYs = <double>[
+      stageTop + wallHeight * 0.10,
+      stageTop + wallHeight * 0.42,
+      stageTop + wallHeight * 0.75,
+    ];
 
     final slots = <({
       int id,
       int projectIdx,
-      double baseTheta,
-      int row,
+      double theta,
+      int rowIdx,
       String badge,
     })>[
-      for (int i = 0; i < 5; i++)
-        (
-          id: i,
-          projectIdx: i % projectUtils.length,
-          baseTheta: (i - 2) * 0.48,
-          row: -1,
-          badge: '4K STAGE · 0${(i % projectUtils.length) + 1}',
-        ),
-      for (int i = 0; i < 5; i++)
-        (
-          id: 10 + i,
-          projectIdx: (i + 2) % projectUtils.length,
-          baseTheta: (i - 2) * 0.48 + 0.08,
-          row: 1,
-          badge: 'LIVE BUILD · 0${((i + 2) % projectUtils.length) + 1}',
-        ),
+      for (int rowIdx = 0; rowIdx < 3; rowIdx++)
+        for (int col = -2; col <= 2; col++)
+          (
+            id: rowIdx * 10 + (col + 2),
+            projectIdx: (rowIdx * 2 + (col + 2)) % projectUtils.length,
+            theta: col * 0.445,
+            rowIdx: rowIdx,
+            badge:
+                '4K · 0${((rowIdx * 2 + (col + 2)) % projectUtils.length) + 1}',
+          ),
     ];
 
     final renderNodes = <({double depth, Widget widget})>[];
-
-    final radiusX = width * (isMobile ? 0.54 : 0.48);
-    final rowSpreadY = stageHeight * (isMobile ? 0.215 : 0.235);
+    final radiusX = width * (isMobile ? 0.49 : 0.475);
 
     for (final slot in slots) {
-      final theta = slot.baseTheta + panAngle;
+      final theta = slot.theta;
       final sinT = math.sin(theta);
       final cosT = math.cos(theta);
-      if (cosT < 0.05) continue;
 
       final isHovered = hoveredTile == slot.id;
       final project = projectUtils[slot.projectIdx];
 
       final x = stageCenterX + sinT * radiusX;
-      final curveScale = 0.86 + (1.0 - cosT) * 0.30;
-      final yOffset = slot.row * rowSpreadY * (0.94 + (1.0 - cosT) * 0.16) +
-          (pointer.dy - 0.5) * 12;
-      final y = stageCenterY + yOffset;
+      final curveScale = 0.88 + (1.0 - cosT) * 0.34;
+      final rowBend = (slot.rowIdx - 1) * (1.0 - cosT) * (wallHeight * 0.08);
+      final y = rowYs[slot.rowIdx] + rowBend;
 
-      final rotateY = theta * 0.62;
-      final rotateX = -slot.row * 0.09 + tiltX * 0.35;
-      final finalScale = curveScale * (isHovered ? 1.09 : 1.0);
+      final rotateY = theta * 0.64;
+      final rotateX = -(slot.rowIdx - 1) * 0.08;
       final depth = (1.0 - cosT) + (isHovered ? 2.0 : 0.0);
 
       renderNodes.add((
@@ -1053,14 +1012,14 @@ class _PanoramicArenaView extends StatelessWidget {
           child: Transform(
             alignment: Alignment.center,
             transform: Matrix4.identity()
-              ..setEntry(3, 2, 0.0011)
-              ..rotateY(rotateY + tiltY * 0.25)
+              ..setEntry(3, 2, 0.0010)
+              ..rotateY(rotateY)
               ..rotateX(rotateX)
-              ..scaleByDouble(finalScale, finalScale, 1.0, 1.0),
+              ..scaleByDouble(curveScale, curveScale, 1.0, 1.0),
             child: _CrispPanoramicScreenCard(
               project: project,
               badge: slot.badge,
-              isHighlighted: isHovered || selectedProject == slot.projectIdx,
+              isHighlighted: isHovered,
               onHover: (hovering) => onHoverTile(hovering ? slot.id : null),
               onTap: () => onSelectTile(slot.id, slot.projectIdx),
             ),
@@ -1071,140 +1030,150 @@ class _PanoramicArenaView extends StatelessWidget {
 
     renderNodes.sort((a, b) => a.depth.compareTo(b.depth));
 
-    final portraitDiameter = isMobile
-        ? 110.0
-        : isTablet
-            ? 140.0
-            : 162.0;
-    final floatBobY = math.sin(animValue * 2 * math.pi * 2.0) * 10.0;
-    final floatShadowScale = 1.0 - (floatBobY / 50.0);
+    final personHeight = (height * 0.42).clamp(200.0, 390.0);
+    final personWidth = personHeight * (298.0 / 912.0);
+    // Ground Asif's front & back sneakers squarely onto the rocky plateau terrace
+    final personTop = crestY - personHeight + 24.0;
+    final moundWidth = math.min(width * 0.60, 560.0);
+    final moundTop = crestY - 22.0;
+    final moundHeight = math.max(110.0, height - moundTop + 4.0);
 
     return Stack(
       fit: StackFit.expand,
       children: [
-        // Curved panoramic architectural screen wall
+        // 1. Stationary curved panoramic 3-row wall of 4K screens
         ...renderNodes.map((n) => n.widget),
 
-        // Cosmic illuminated pedestal shadow directly under floating Asif
+        // 2. Sculpted terracotta earth / rock mound rising at bottom-center (like Image #2)
         Positioned(
-          left: stageCenterX - portraitDiameter * 0.72,
-          top: stageCenterY + portraitDiameter * 0.72,
-          width: portraitDiameter * 1.44,
-          height: 30,
+          left: stageCenterX - moundWidth / 2,
+          top: moundTop,
+          width: moundWidth,
+          height: moundHeight,
           child: IgnorePointer(
-            child: Transform.scale(
-              scale: floatShadowScale,
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(100),
-                  gradient: RadialGradient(
-                    colors: [
-                      Colors.black.withValues(alpha: isDark ? 0.65 : 0.25),
-                      emberColor.withValues(alpha: isDark ? 0.22 : 0.14),
-                      Colors.transparent,
-                    ],
-                  ),
+            child: CustomPaint(
+              painter: _RockyMoundPainter(isDark: isDark),
+            ),
+          ),
+        ),
+
+        // 3. Soft warm sunlight glow behind the standing center figure
+        Positioned(
+          left: stageCenterX - personWidth * 1.4,
+          top: personTop - personHeight * 0.10,
+          width: personWidth * 2.8,
+          height: personHeight * 1.15,
+          child: IgnorePointer(
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: RadialGradient(
+                  colors: [
+                    Colors.white.withValues(alpha: isDark ? 0.24 : 0.30),
+                    emberColor.withValues(alpha: isDark ? 0.22 : 0.14),
+                    Colors.transparent,
+                  ],
+                  stops: const [0.0, 0.42, 1.0],
                 ),
               ),
             ),
           ),
         ),
 
-        // Floating 4K portrait of Asif in the middle of the arena
+        // 4. Realistic ground contact shadows directly under BOTH of Asif's sneakers
         Positioned(
-          left: stageCenterX - portraitDiameter * 0.75,
-          top: stageCenterY - portraitDiameter * 0.68 + floatBobY,
-          width: portraitDiameter * 1.5,
+          left: stageCenterX - personWidth * 0.45,
+          top: crestY + 2,
+          width: personWidth * 0.52,
+          height: 14,
           child: IgnorePointer(
-            child: _FloatingCenterPortrait(
-              diameter: portraitDiameter,
-              isDark: isDark,
-              accentColor: projectUtils[selectedProject].accentColor,
-              tiltX: tiltX,
-              tiltY: tiltY,
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(100),
+                gradient: RadialGradient(
+                  colors: [
+                    Colors.black.withValues(alpha: 0.55),
+                    Colors.black.withValues(alpha: 0.16),
+                    Colors.transparent,
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+        Positioned(
+          left: stageCenterX - personWidth * 0.04,
+          top: crestY + 13,
+          width: personWidth * 0.46,
+          height: 14,
+          child: IgnorePointer(
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(100),
+                gradient: RadialGradient(
+                  colors: [
+                    Colors.black.withValues(alpha: 0.62),
+                    Colors.black.withValues(alpha: 0.18),
+                    Colors.transparent,
+                  ],
+                ),
+              ),
             ),
           ),
         ),
 
-        // Interactive bottom HUD inside the 3D Arena
+        // 5. Asif's full-body cutout standing grounded right on top of the rocky mound
+        Positioned(
+          left: stageCenterX - personWidth / 2,
+          top: personTop,
+          width: personWidth,
+          height: personHeight,
+          child: IgnorePointer(
+            child: Image.asset(
+              StaticImage.standing,
+              fit: BoxFit.contain,
+              alignment: Alignment.bottomCenter,
+              filterQuality: FilterQuality.high,
+            ),
+          ),
+        ),
+
+        // 6. Subtle bottom corner navigation pills (leaving center mound completely clear)
         Positioned(
           left: 16,
+          bottom: 14,
+          child: _PortalPillButton(
+            icon: Icons.arrow_upward_rounded,
+            label: 'Exit Ring',
+            primary: false,
+            isDark: isDark,
+            compact: true,
+            onTap: onReplayPortal,
+          ),
+        ),
+        Positioned(
           right: 16,
           bottom: 14,
-          child: Center(
-            child: Wrap(
-              alignment: WrapAlignment.center,
-              crossAxisAlignment: WrapCrossAlignment.center,
-              spacing: 8,
-              runSpacing: 6,
-              children: [
-                _PortalPillButton(
-                  icon: Icons.arrow_upward_rounded,
-                  label: 'Exit Ring',
-                  primary: false,
-                  isDark: isDark,
-                  compact: true,
-                  onTap: onReplayPortal,
-                ),
-                ...List.generate(projectUtils.length, (i) {
-                  final p = projectUtils[i];
-                  final active = selectedProject == i;
-                  return MouseRegion(
-                    cursor: SystemMouseCursors.click,
-                    child: GestureDetector(
-                      onTap: () => onSelectDockProject(i),
-                      child: AnimatedContainer(
-                        duration: const Duration(milliseconds: 200),
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 11,
-                          vertical: 6,
-                        ),
-                        decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(20),
-                          color: active
-                              ? p.accentColor.withValues(alpha: 0.22)
-                              : (isDark ? Colors.black : Colors.white)
-                                  .withValues(alpha: 0.42),
-                          border: Border.all(
-                            color: active
-                                ? p.accentColor
-                                : Colors.white.withValues(alpha: 0.18),
-                          ),
-                        ),
-                        child: Text(
-                          isMobile ? '0${i + 1}' : p.titles,
-                          style: TextStyle(
-                            fontSize: 11,
-                            fontWeight:
-                                active ? FontWeight.w700 : FontWeight.w500,
-                            color: active
-                                ? (isDark ? Colors.white : lightTextColor)
-                                : (isDark ? Colors.white : lightTextColor)
-                                    .withValues(alpha: 0.78),
-                          ),
-                        ),
-                      ),
-                    ),
-                  );
-                }),
-                _PortalPillButton(
-                  icon: Icons.open_in_new_rounded,
-                  label: 'See More',
-                  primary: false,
-                  isDark: isDark,
-                  compact: true,
-                  onTap: () => openURL(gitHub),
-                ),
-                _PortalPillButton(
-                  icon: Icons.keyboard_double_arrow_down_rounded,
-                  label: 'Services & More',
-                  primary: true,
-                  isDark: isDark,
-                  compact: true,
-                  onTap: onExploreContact,
-                ),
-              ],
-            ),
+          child: Wrap(
+            spacing: 8,
+            runSpacing: 6,
+            children: [
+              _PortalPillButton(
+                icon: Icons.open_in_new_rounded,
+                label: 'See More',
+                primary: false,
+                isDark: isDark,
+                compact: true,
+                onTap: () => openURL(gitHub),
+              ),
+              _PortalPillButton(
+                icon: Icons.keyboard_double_arrow_down_rounded,
+                label: isMobile ? 'Services' : 'Services & More',
+                primary: true,
+                isDark: isDark,
+                compact: true,
+                onTap: onExploreContact,
+              ),
+            ],
           ),
         ),
       ],
@@ -1212,130 +1181,103 @@ class _PanoramicArenaView extends StatelessWidget {
   }
 }
 
-class _FloatingCenterPortrait extends StatelessWidget {
-  final double diameter;
+class _RockyMoundPainter extends CustomPainter {
   final bool isDark;
-  final Color accentColor;
-  final double tiltX;
-  final double tiltY;
 
-  const _FloatingCenterPortrait({
-    required this.diameter,
-    required this.isDark,
-    required this.accentColor,
-    required this.tiltX,
-    required this.tiltY,
-  });
+  const _RockyMoundPainter({required this.isDark});
 
   @override
-  Widget build(BuildContext context) {
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Transform(
-          alignment: Alignment.center,
-          transform: Matrix4.identity()
-            ..setEntry(3, 2, 0.0012)
-            ..rotateX(tiltX)
-            ..rotateY(tiltY),
-          child: Container(
-            width: diameter,
-            height: diameter,
-            padding: const EdgeInsets.all(4.5),
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              gradient: LinearGradient(
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-                colors: [
-                  Colors.white.withValues(alpha: 0.92),
-                  accentColor,
-                  emberColor,
+  void paint(Canvas canvas, Size size) {
+    if (size.isEmpty) return;
+    final w = size.width;
+    final h = size.height;
+
+    final basePath = Path()
+      ..moveTo(0, h)
+      ..lineTo(w * 0.05, h * 0.80)
+      ..lineTo(w * 0.14, h * 0.58)
+      ..lineTo(w * 0.23, h * 0.30)
+      ..lineTo(w * 0.31, h * 0.08)
+      ..quadraticBezierTo(w * 0.50, h * 0.01, w * 0.69, h * 0.08)
+      ..lineTo(w * 0.78, h * 0.30)
+      ..lineTo(w * 0.88, h * 0.58)
+      ..lineTo(w * 0.95, h * 0.80)
+      ..lineTo(w, h)
+      ..close();
+
+    final rect = Offset.zero & size;
+    canvas.drawPath(
+      basePath,
+      Paint()
+        ..shader = LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: isDark
+              ? [
+                  const Color(0xFFE38B62),
+                  const Color(0xFFB55431),
+                  const Color(0xFF7B2E19),
+                  const Color(0xFF3E150B),
+                ]
+              : [
+                  const Color(0xFFF3B38E),
+                  const Color(0xFFD67B52),
+                  const Color(0xFF9F4727),
+                  const Color(0xFF6A2B17),
                 ],
-              ),
-              boxShadow: [
-                BoxShadow(
-                  color: accentColor.withValues(alpha: 0.48),
-                  blurRadius: 34,
-                  spreadRadius: 3,
-                ),
-                BoxShadow(
-                  color: emberColor.withValues(alpha: 0.30),
-                  blurRadius: 48,
-                  spreadRadius: -4,
-                ),
-              ],
-            ),
-            child: ClipOval(
-              child: Stack(
-                fit: StackFit.expand,
-                children: [
-                  Image.asset(
-                    StaticImage.profile,
-                    fit: BoxFit.cover,
-                    alignment: Alignment.topCenter,
-                    filterQuality: FilterQuality.high,
-                  ),
-                  DecoratedBox(
-                    decoration: BoxDecoration(
-                      gradient: RadialGradient(
-                        radius: 0.92,
-                        colors: [
-                          Colors.transparent,
-                          Colors.transparent,
-                          const Color(0xFF0A0812).withValues(alpha: 0.42),
-                        ],
-                        stops: const [0.0, 0.72, 1.0],
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ),
-        const SizedBox(height: 10),
-        Container(
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(22),
-            color: (isDark ? const Color(0xFF0A0C18) : Colors.white)
-                .withValues(alpha: 0.88),
-            border: Border.all(
-              color: accentColor.withValues(alpha: 0.65),
-            ),
-            boxShadow: [
-              BoxShadow(
-                color: accentColor.withValues(alpha: 0.28),
-                blurRadius: 18,
-              ),
-            ],
-          ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(
-                'MD. ASIF JAHAN',
-                style: TextStyle(
-                  fontSize: diameter < 130 ? 10 : 11.5,
-                  letterSpacing: 1.4,
-                  fontWeight: FontWeight.w800,
-                  color: isDark ? Colors.white : lightTextColor,
-                ),
-              ),
-              Text(
-                'Click any 4K screen · Drag to pan',
-                style: TextStyle(
-                  fontSize: diameter < 130 ? 8.5 : 9.5,
-                  fontWeight: FontWeight.w500,
-                  color: accentColor,
-                ),
-              ),
-            ],
-          ),
-        ),
-      ],
+          stops: const [0.0, 0.25, 0.62, 1.0],
+        ).createShader(rect),
     );
+
+    // Sculpted sandstone ridge highlights & wide top standing terrace
+    final highlightRidge = Path()
+      ..moveTo(w * 0.24, h * 0.32)
+      ..lineTo(w * 0.32, h * 0.09)
+      ..quadraticBezierTo(w * 0.50, h * 0.02, w * 0.68, h * 0.09)
+      ..lineTo(w * 0.62, h * 0.24)
+      ..lineTo(w * 0.38, h * 0.23)
+      ..close();
+
+    canvas.drawPath(
+      highlightRidge,
+      Paint()
+        ..color = (isDark ? const Color(0xFFF6AD82) : const Color(0xFFFFD4B8))
+            .withValues(alpha: 0.46),
+    );
+
+    final rightShadowFacet = Path()
+      ..moveTo(w * 0.58, h * 0.24)
+      ..lineTo(w * 0.66, h * 0.15)
+      ..lineTo(w * 0.86, h * 0.60)
+      ..lineTo(w * 0.99, h)
+      ..lineTo(w * 0.56, h)
+      ..lineTo(w * 0.63, h * 0.56)
+      ..close();
+
+    canvas.drawPath(
+      rightShadowFacet,
+      Paint()
+        ..color = const Color(0xFF2B0D06).withValues(alpha: 0.32),
+    );
+
+    final leftSlopeCrag = Path()
+      ..moveTo(w * 0.15, h * 0.63)
+      ..lineTo(w * 0.32, h * 0.40)
+      ..lineTo(w * 0.40, h * 0.72)
+      ..lineTo(w * 0.22, h)
+      ..lineTo(w * 0.02, h)
+      ..close();
+
+    canvas.drawPath(
+      leftSlopeCrag,
+      Paint()
+        ..color = const Color(0xFF3E140B).withValues(alpha: 0.26),
+    );
+  }
+
+  @override
+  bool shouldRepaint(covariant _RockyMoundPainter oldDelegate) {
+    return oldDelegate.isDark != isDark;
   }
 }
 

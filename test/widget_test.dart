@@ -74,6 +74,7 @@ void main() {
       final paths = <String>[
         StaticImage.hi,
         StaticImage.profile,
+        StaticImage.standing,
         'assets/imgs/5424482.jpg',
         ...servicesUtils.map((s) => s.icon),
         ...projectUtils.expand((p) => [p.banners, p.icons]),
@@ -172,8 +173,8 @@ void main() {
       await tester.pump(const Duration(milliseconds: 200));
       await tester.pump(const Duration(milliseconds: 300));
 
-      expect(find.text('MD. ASIF JAHAN'), findsOneWidget);
-      expect(find.text('Click any 4K screen · Drag to pan'), findsOneWidget);
+      expect(find.image(const AssetImage(StaticImage.standing)), findsOneWidget);
+      expect(find.text('Exit Ring'), findsOneWidget);
       expect(find.text('See More'), findsOneWidget);
       expect(find.text('Services & More'), findsOneWidget);
 
@@ -278,9 +279,9 @@ void main() {
       await tester.pump(const Duration(milliseconds: 200));
       await tester.pump(const Duration(milliseconds: 300));
 
-      expect(find.text('MD. ASIF JAHAN'), findsOneWidget);
-      expect(find.text('Click any 4K screen · Drag to pan'), findsOneWidget);
+      expect(find.image(const AssetImage(StaticImage.standing)), findsOneWidget);
       expect(find.text('Exit Ring'), findsOneWidget);
+      expect(find.text('See More'), findsOneWidget);
 
       // Open project detail modal from Stage 2 curved screen
       await tester.tap(find.text('JU Bus Route Tracer').first);
