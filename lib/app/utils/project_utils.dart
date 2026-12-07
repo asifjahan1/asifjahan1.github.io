@@ -187,4 +187,27 @@ List<ProjectUtils> projectUtils = [
       'Live Google Maps tracking UI gated with Firebase Anonymous Authentication',
     ],
   ),
+  ProjectUtils(
+    banners: 'assets/imgs/proj_room_scanner.png',
+    icons: 'assets/imgs/flutter.png',
+    titles: 'Room Scanner 3D',
+    subtitle: 'Non-LiDAR NPU Spatial Measurement Engine',
+    category: '3D VISION · EDGE AI',
+    accentColor: const Color(0xFF818CF8),
+    description:
+        'Device-free spatial measurement engine capturing DIN 18202-compliant 3D point clouds and planar geometry on standard RGB + IMU smartphones—delegating monocular depth ML to the device NPU via C++/Rust FFI while keeping the Flutter UI locked at 60Hz.',
+    links: 'https://github.com/asifjahan1/Room-Scanner3D',
+    techStack: [
+      'Flutter 60Hz UI',
+      'C++ / Rust FFI',
+      'NPU Monocular Depth',
+      'SLAM & Point Cloud',
+      'DIN 18202 · VOB/C',
+    ],
+    highlights: [
+      'Hardware-agnostic 4-layer pipeline: AR/IMU ingestion, NPU depth maps, SLAM 3D assembly & voxel planar cleanup',
+      'Bypasses hardware LiDAR via Neural Engine / Hexagon DSP depth inference decoupled from the 60Hz Flutter thread',
+      'OBJ/PLY geometry exports validated through a Tri-State VOB/C human-in-the-loop billing & compliance workflow',
+    ],
+  ),
 ];

@@ -178,8 +178,8 @@ void main() {
       expect(find.text('See More'), findsOneWidget);
       expect(find.text('Services & More'), findsOneWidget);
 
-      // Click a 4K project screen to open modal
-      await tester.tap(find.text('JU Bus Route Tracer').first);
+      // Click a curved project screen to open modal
+      await tester.tap(find.bySemanticsLabel('JU Bus Route Tracer').first);
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 400));
       expect(find.text('KEY HIGHLIGHTS'), findsOneWidget);
@@ -283,13 +283,15 @@ void main() {
       expect(find.text('Exit Ring'), findsOneWidget);
       expect(find.text('See More'), findsOneWidget);
 
-      expect(find.text('FlightOS'), findsWidgets);
-      expect(find.text('SkyNav'), findsWidgets);
-      expect(find.text('OmniCam'), findsWidgets);
-      expect(find.text('GPS Spoof Share'), findsWidgets);
+      expect(find.bySemanticsLabel('FlightOS'), findsWidgets);
+      expect(find.bySemanticsLabel('SkyNav'), findsWidgets);
+      expect(find.bySemanticsLabel('OmniCam'), findsWidgets);
+      expect(find.bySemanticsLabel('GPS Spoof Share'), findsWidgets);
+      expect(find.bySemanticsLabel('Room Scanner 3D'), findsWidgets);
+      expect(find.textContaining('4K ·'), findsNothing);
 
       // Open project detail modal from Stage 2 curved screen
-      await tester.tap(find.text('JU Bus Route Tracer').first);
+      await tester.tap(find.bySemanticsLabel('JU Bus Route Tracer').first);
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 400));
       expect(find.text('KEY HIGHLIGHTS'), findsOneWidget);
@@ -298,7 +300,7 @@ void main() {
       // Cycle to next project in modal
       await tester.tap(find.byTooltip('Next project'));
       await tester.pump(const Duration(milliseconds: 350));
-      expect(find.text('02 / 08'), findsOneWidget);
+      expect(find.text('02 / 09'), findsOneWidget);
 
       expect(tester.takeException(), isNull);
     });

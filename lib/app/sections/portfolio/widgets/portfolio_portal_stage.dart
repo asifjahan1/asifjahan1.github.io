@@ -1028,22 +1028,28 @@ class _PanoramicArenaView extends StatelessWidget {
       stageTop + wallHeight * 0.75,
     ];
 
+    var unobstructedOrder = 0;
+    var centerSpineOrder = 0;
+    int assignProjectIdx(int rowIdx, int col) {
+      if (rowIdx == 0 || col != 0) {
+        return (unobstructedOrder++) % projectUtils.length;
+      }
+      return (centerSpineOrder++ + 2) % projectUtils.length;
+    }
+
     final slots = <({
       int id,
       int projectIdx,
       double theta,
       int rowIdx,
-      String badge,
     })>[
       for (int rowIdx = 0; rowIdx < 3; rowIdx++)
         for (int col = -2; col <= 2; col++)
           (
             id: rowIdx * 10 + (col + 2),
-            projectIdx: (rowIdx * 3 + (col + 2)) % projectUtils.length,
+            projectIdx: assignProjectIdx(rowIdx, col),
             theta: col * 0.445,
             rowIdx: rowIdx,
-            badge:
-                '4K · 0${((rowIdx * 3 + (col + 2)) % projectUtils.length) + 1}',
           ),
     ];
 
@@ -1083,7 +1089,6 @@ class _PanoramicArenaView extends StatelessWidget {
               ..scaleByDouble(curveScale, curveScale, 1.0, 1.0),
             child: _CrispPanoramicScreenCard(
               project: project,
-              badge: slot.badge,
               isHighlighted: isHovered,
               onHover: (hovering) => onHoverTile(hovering ? slot.id : null),
               onTap: () => onSelectTile(slot.id, slot.projectIdx),
@@ -1346,14 +1351,12 @@ class _RockyMoundPainter extends CustomPainter {
 
 class _CrispPanoramicScreenCard extends StatelessWidget {
   final ProjectUtils project;
-  final String badge;
   final bool isHighlighted;
   final ValueChanged<bool> onHover;
   final VoidCallback onTap;
 
   const _CrispPanoramicScreenCard({
     required this.project,
-    required this.badge,
     required this.isHighlighted,
     required this.onHover,
     required this.onTap,
@@ -1361,136 +1364,50 @@ class _CrispPanoramicScreenCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return MouseRegion(
-      cursor: SystemMouseCursors.click,
-      onEnter: (_) => onHover(true),
-      onExit: (_) => onHover(false),
-      child: GestureDetector(
-        onTap: onTap,
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 200),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(14),
-            border: Border.all(
-              color: isHighlighted
-                  ? project.accentColor
-                  : Colors.white.withValues(alpha: 0.34),
-              width: isHighlighted ? 2.2 : 1.2,
-            ),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withValues(alpha: 0.45),
-                blurRadius: 20,
-                offset: const Offset(0, 10),
-              ),
-              if (isHighlighted)
-                BoxShadow(
-                  color: project.accentColor.withValues(alpha: 0.55),
-                  blurRadius: 28,
-                  spreadRadius: 1,
+    return Semantics(
+      label: project.titles,
+      button: true,
+      child: Tooltip(
+        message: '${project.titles} — ${project.subtitle}',
+        waitDuration: const Duration(milliseconds: 280),
+        child: MouseRegion(
+          cursor: SystemMouseCursors.click,
+          onEnter: (_) => onHover(true),
+          onExit: (_) => onHover(false),
+          child: GestureDetector(
+            onTap: onTap,
+            child: AnimatedContainer(
+              duration: const Duration(milliseconds: 200),
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(14),
+                border: Border.all(
+                  color: isHighlighted
+                      ? project.accentColor
+                      : Colors.white.withValues(alpha: 0.34),
+                  width: isHighlighted ? 2.2 : 1.2,
                 ),
-            ],
-          ),
-          child: ClipRRect(
-            borderRadius: BorderRadius.circular(12.5),
-            child: Stack(
-              fit: StackFit.expand,
-              children: [
-                Image.asset(
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withValues(alpha: 0.45),
+                    blurRadius: 20,
+                    offset: const Offset(0, 10),
+                  ),
+                  if (isHighlighted)
+                    BoxShadow(
+                      color: project.accentColor.withValues(alpha: 0.55),
+                      blurRadius: 28,
+                      spreadRadius: 1,
+                    ),
+                ],
+              ),
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(12.5),
+                child: Image.asset(
                   project.banners,
                   fit: BoxFit.cover,
                   filterQuality: FilterQuality.high,
                 ),
-                DecoratedBox(
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      begin: Alignment.topCenter,
-                      end: Alignment.bottomCenter,
-                      colors: [
-                        Colors.black.withValues(alpha: 0.12),
-                        Colors.transparent,
-                        Colors.black.withValues(alpha: 0.86),
-                      ],
-                      stops: const [0.0, 0.52, 1.0],
-                    ),
-                  ),
-                ),
-                Positioned(
-                  top: 8,
-                  left: 10,
-                  right: 10,
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Flexible(
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 7,
-                            vertical: 2.5,
-                          ),
-                          decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(8),
-                            color: Colors.black.withValues(alpha: 0.62),
-                            border: Border.all(
-                              color: Colors.white.withValues(alpha: 0.2),
-                            ),
-                          ),
-                          child: Text(
-                            badge,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: TextStyle(
-                              fontSize: 8.5,
-                              letterSpacing: 0.9,
-                              fontWeight: FontWeight.w700,
-                              color: project.accentColor,
-                            ),
-                          ),
-                        ),
-                      ),
-                      if (isHighlighted) ...[
-                        const SizedBox(width: 4),
-                        Icon(
-                          Icons.open_in_full_rounded,
-                          size: 14,
-                          color: Colors.white.withValues(alpha: 0.92),
-                        ),
-                      ],
-                    ],
-                  ),
-                ),
-                Positioned(
-                  left: 10,
-                  right: 10,
-                  bottom: 8,
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(
-                        project.titles,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          fontSize: 12.5,
-                          fontWeight: FontWeight.w700,
-                          color: Colors.white,
-                          letterSpacing: 0.2,
-                        ),
-                      ),
-                      Text(
-                        project.subtitle,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          fontSize: 9.5,
-                          color: Colors.white.withValues(alpha: 0.78),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
+              ),
             ),
           ),
         ),
