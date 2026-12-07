@@ -283,6 +283,9 @@ void main() {
       expect(find.text('Exit Ring'), findsOneWidget);
       expect(find.text('See More'), findsOneWidget);
 
+      expect(find.text('FlightOS'), findsWidgets);
+      expect(find.text('SkyNav'), findsWidgets);
+
       // Open project detail modal from Stage 2 curved screen
       await tester.tap(find.text('JU Bus Route Tracer').first);
       await tester.pump();
@@ -293,7 +296,7 @@ void main() {
       // Cycle to next project in modal
       await tester.tap(find.byTooltip('Next project'));
       await tester.pump(const Duration(milliseconds: 350));
-      expect(find.text('02 / 04'), findsOneWidget);
+      expect(find.text('02 / 06'), findsOneWidget);
 
       expect(tester.takeException(), isNull);
     });

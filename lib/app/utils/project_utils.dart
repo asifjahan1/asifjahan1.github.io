@@ -28,7 +28,7 @@ class ProjectUtils {
 
 List<ProjectUtils> projectUtils = [
   ProjectUtils(
-    banners: 'assets/imgs/02.png',
+    banners: 'assets/imgs/proj_ju_bus.png',
     icons: 'assets/imgs/flutter.png',
     titles: 'JU Bus Route Tracer',
     subtitle: 'Real-Time Campus Transit Companion',
@@ -45,7 +45,7 @@ List<ProjectUtils> projectUtils = [
     ],
   ),
   ProjectUtils(
-    banners: 'assets/imgs/1.png',
+    banners: 'assets/imgs/proj_news_reader.png',
     icons: 'assets/imgs/flutter.png',
     titles: 'Flutter News Reader',
     subtitle: 'Curated Editorial Feed & Reader',
@@ -62,7 +62,7 @@ List<ProjectUtils> projectUtils = [
     ],
   ),
   ProjectUtils(
-    banners: 'assets/imgs/03.png',
+    banners: 'assets/imgs/proj_custom_navbar.png',
     icons: 'assets/imgs/flutter.png',
     titles: 'Custom Bottom Navigation Bar',
     subtitle: 'Motion-Driven Navigation Component',
@@ -79,7 +79,7 @@ List<ProjectUtils> projectUtils = [
     ],
   ),
   ProjectUtils(
-    banners: 'assets/imgs/04.png',
+    banners: 'assets/imgs/proj_weather_app.png',
     icons: 'assets/imgs/flutter.png',
     titles: 'Weather Application',
     subtitle: 'Atmospheric Live Forecast Experience',
@@ -93,6 +93,52 @@ List<ProjectUtils> projectUtils = [
       'Real-time temperature, humidity, and forecast cards',
       'Condition-aware visual indicators and clean metrics',
       'Fast city lookup with responsive layout scaling',
+    ],
+  ),
+  ProjectUtils(
+    banners: 'assets/imgs/proj_flightos.png',
+    icons: 'assets/imgs/flutter.png',
+    titles: 'FlightOS',
+    subtitle: 'USA Airbase & Live Airspace Radar',
+    category: 'AVIONICS · RADAR',
+    accentColor: const Color(0xFF00E5FF),
+    description:
+        'Real-time aviation radar platform displaying U.S. Airbases nationwide alongside live aircraft flying overhead at the user\'s location with altitude, latitude/longitude, and flight telemetry.',
+    links: 'https://github.com/asifjahan1/FlightOS',
+    techStack: [
+      'Flutter',
+      'Live Radar',
+      'ADS-B Telemetry',
+      'Geolocation',
+      'USA Airbases',
+    ],
+    highlights: [
+      'Maps U.S. Airbases nationwide with live radar sector overlays',
+      'Tracks aircraft currently flying over the user\'s real-time location',
+      'Displays live altitude, latitude/longitude, heading, and flight data',
+    ],
+  ),
+  ProjectUtils(
+    banners: 'assets/imgs/proj_skynav.png',
+    icons: 'assets/imgs/flutter.png',
+    titles: 'SkyNav',
+    subtitle: 'Offline-First Desktop EFB & Navigation',
+    category: 'DESKTOP · EFB',
+    accentColor: const Color(0xFF38BDF8),
+    description:
+        'Professional offline-first Electronic Flight Bag (EFB) and Aviation Navigation Platform for Linux, Windows, and macOS inspired by Garmin Pilot and ForeFlight—built with Clean Architecture (BLoC, GetIt & Injectable, Drift SQLite, and Dio).',
+    links: 'https://github.com/asifjahan1',
+    techStack: [
+      'Flutter Desktop',
+      'BLoC & GetIt',
+      'Drift SQLite',
+      'OpenSky ADS-B',
+      'Dio & METAR/TAF',
+    ],
+    highlights: [
+      'IP geolocation + Drift SQLite AirportDao spawns ownship at nearest airport within 60 miles',
+      'Live OpenSkyTrafficService ADS-B stream renders real overhead traffic & METAR/TAF weather',
+      'Offline flutter_map engine, TAWS airspace/terrain proximity alerts & window_manager kiosk support',
     ],
   ),
 ];
