@@ -2,6 +2,7 @@ import 'dart:math' as math;
 import 'package:animated_text_kit/animated_text_kit.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
+import 'package:flutter/scheduler.dart';
 import 'package:portfolio_website/app/sections/portfolio/widgets/project_detail_modal.dart';
 import 'package:portfolio_website/app/utils/project_utils.dart';
 import 'package:portfolio_website/changes/img.dart';
@@ -28,13 +29,19 @@ class PortfolioPortalStage extends StatefulWidget {
 
 class _PortfolioPortalStageState extends State<PortfolioPortalStage>
     with SingleTickerProviderStateMixin {
-  late final AnimationController _ambientController;
+  late final Ticker _scrubTicker;
+  final ValueNotifier<double> _smoothProgressNotifier =
+      ValueNotifier<double>(0.0);
   final GlobalKey _stageKey = GlobalKey();
 
   ScrollPosition? _scrollPosition;
   ScrollProvider? _scrollProvider;
   double? _sectionStartOffset;
   bool _measureScheduled = false;
+  double _targetProgress = 0.0;
+  double _smoothProgress = 0.0;
+  Duration? _lastScrubElapsed;
+  double _lastDiveDistance = 800.0;
 
   Offset _pointer = const Offset(0.5, 0.5);
   int? _hoveredRingTile;
@@ -44,11 +51,46 @@ class _PortfolioPortalStageState extends State<PortfolioPortalStage>
   @override
   void initState() {
     super.initState();
-    _ambientController = AnimationController(
-      vsync: this,
-      duration: const Duration(seconds: 24),
-    )..repeat();
+    _scrubTicker = createTicker(_onScrubTick);
     _scheduleSectionMeasure();
+  }
+
+  void _onScrubTick(Duration elapsed) {
+    final dtRaw = _lastScrubElapsed == null
+        ? 0.016
+        : (elapsed - _lastScrubElapsed!).inMicroseconds / 1000000.0;
+    _lastScrubElapsed = elapsed;
+    final dt = dtRaw.clamp(0.004, 0.25);
+    final factor = 1.0 - math.exp(-dt * 12.0);
+    final next = _smoothProgress + (_targetProgress - _smoothProgress) * factor;
+    if ((_targetProgress - next).abs() < 0.002) {
+      _smoothProgress = _targetProgress;
+      _smoothProgressNotifier.value = _smoothProgress;
+      _lastScrubElapsed = null;
+      _scrubTicker.stop();
+    } else {
+      _smoothProgress = next;
+      _smoothProgressNotifier.value = _smoothProgress;
+    }
+  }
+
+  void _updateTargetProgress(double nextTarget) {
+    _targetProgress = nextTarget;
+    if ((_targetProgress - _smoothProgress).abs() < 0.002) {
+      _smoothProgress = _targetProgress;
+      if (_smoothProgressNotifier.value != _smoothProgress) {
+        _smoothProgressNotifier.value = _smoothProgress;
+      }
+      if (_scrubTicker.isActive) {
+        _lastScrubElapsed = null;
+        _scrubTicker.stop();
+      }
+      return;
+    }
+    if (!_scrubTicker.isActive) {
+      _lastScrubElapsed = null;
+      _scrubTicker.start();
+    }
   }
 
   void _scheduleSectionMeasure() {
@@ -88,15 +130,17 @@ class _PortfolioPortalStageState extends State<PortfolioPortalStage>
   }
 
   void _onParentScroll() {
-    if (mounted) {
-      setState(() {});
-    }
+    if (!mounted) return;
+    final scrolled = _computeScrolledIntoStage(_lastDiveDistance);
+    _updateTargetProgress((scrolled / _lastDiveDistance).clamp(0.0, 1.0));
+    setState(() {});
   }
 
   @override
   void dispose() {
     _scrollPosition?.removeListener(_onParentScroll);
-    _ambientController.dispose();
+    _scrubTicker.dispose();
+    _smoothProgressNotifier.dispose();
     super.dispose();
   }
 
@@ -157,10 +201,12 @@ class _PortfolioPortalStageState extends State<PortfolioPortalStage>
 
     final viewportHeight = screenSize.height.clamp(560.0, 960.0);
     final diveDistance = (viewportHeight * 1.15).clamp(580.0, 1020.0);
+    _lastDiveDistance = diveDistance;
     final totalHeight = viewportHeight + diveDistance;
 
     final scrolledIntoStage = _computeScrolledIntoStage(diveDistance);
     final rawProgress = (scrolledIntoStage / diveDistance).clamp(0.0, 1.0);
+    _updateTargetProgress(rawProgress);
 
     return SizedBox(
       key: _stageKey,
@@ -204,9 +250,9 @@ class _PortfolioPortalStageState extends State<PortfolioPortalStage>
                     _hoveredRingTile = null;
                     _hoveredArenaTile = null;
                   }),
-                  child: AnimatedBuilder(
-                    animation: _ambientController,
-                    builder: (context, _) {
+                  child: ValueListenableBuilder<double>(
+                    valueListenable: _smoothProgressNotifier,
+                    builder: (context, smoothProgress, _) {
                       return _buildPortalScene(
                         context: context,
                         width: width,
@@ -214,8 +260,7 @@ class _PortfolioPortalStageState extends State<PortfolioPortalStage>
                         isDark: isDark,
                         isMobile: isMobile,
                         isTablet: isTablet,
-                        progress: rawProgress,
-                        animValue: _ambientController.value,
+                        progress: smoothProgress,
                         diveDistance: diveDistance,
                       );
                     },
@@ -237,14 +282,12 @@ class _PortfolioPortalStageState extends State<PortfolioPortalStage>
     required bool isMobile,
     required bool isTablet,
     required double progress,
-    required double animValue,
     required double diveDistance,
   }) {
     final diveEase = Curves.easeInOutCubic.transform(progress);
 
-    // Stage 1 (Orbital Ring Portal) camera zoom-through parameters
+    // Stage 1 (Orbital Ring Portal) scroll-driven zoom & spin ONLY when scrolling
     final ringZoom = 1.0 + math.pow(progress, 1.45) * 4.6;
-    final ringSpinBurst = progress * 0.36;
     final ringOpacity =
         (1.0 - ((progress - 0.50) / 0.34).clamp(0.0, 1.0)).clamp(0.0, 1.0);
     final centerOpacity =
@@ -276,12 +319,12 @@ class _PortfolioPortalStageState extends State<PortfolioPortalStage>
               diveProgress: diveEase,
               warpIntensity: warpIntensity,
               pointer: _pointer,
-              time: animValue * 2 * math.pi,
+              time: progress * math.pi * 2.0,
             ),
           ),
         ),
 
-        // 2. Stage 2: 4K Curved Panoramic Arena + Floating Center Portrait
+        // 2. Stage 2: GPU-cached 4K Curved Panoramic Arena + Standing Center Cutout
         if (showArena)
           IgnorePointer(
             ignoring: !arenaInteractive,
@@ -290,34 +333,36 @@ class _PortfolioPortalStageState extends State<PortfolioPortalStage>
               child: Transform.scale(
                 scale: arenaScale,
                 alignment: Alignment.center,
-                child: _PanoramicArenaView(
-                  width: width,
-                  height: height,
-                  isDark: isDark,
-                  isMobile: isMobile,
-                  isTablet: isTablet,
-                  hoveredTile: _hoveredArenaTile,
-                  selectedProject: _selectedProject,
-                  onHoverTile: (tile) =>
-                      setState(() => _hoveredArenaTile = tile),
-                  onSelectTile: (idx, projectIdx) {
-                    setState(() => _selectedProject = projectIdx);
-                    ProjectDetailModal.show(context, projectIdx);
-                  },
-                  onReplayPortal: () => _animateToStageOffset(0.0),
-                  onExploreContact: () {
-                    if (_scrollProvider != null) {
-                      _scrollProvider!.jumpTo(2);
-                    } else {
-                      _animateToStageOffset(diveDistance + height * 0.6);
-                    }
-                  },
+                child: RepaintBoundary(
+                  child: _PanoramicArenaView(
+                    width: width,
+                    height: height,
+                    isDark: isDark,
+                    isMobile: isMobile,
+                    isTablet: isTablet,
+                    hoveredTile: _hoveredArenaTile,
+                    selectedProject: _selectedProject,
+                    onHoverTile: (tile) =>
+                        setState(() => _hoveredArenaTile = tile),
+                    onSelectTile: (idx, projectIdx) {
+                      setState(() => _selectedProject = projectIdx);
+                      ProjectDetailModal.show(context, projectIdx);
+                    },
+                    onReplayPortal: () => _animateToStageOffset(0.0),
+                    onExploreContact: () {
+                      if (_scrollProvider != null) {
+                        _scrollProvider!.jumpTo(2);
+                      } else {
+                        _animateToStageOffset(diveDistance + height * 0.6);
+                      }
+                    },
+                  ),
                 ),
               ),
             ),
           ),
 
-        // 3. Stage 1: Concentric 3D Orbital Ring Portal ("I'm Asif" + animated roles)
+        // 3. Stage 1: Stationary-at-rest Double Concentric Orbital Ring (spins ONLY when scrolling)
         if (showRing)
           IgnorePointer(
             ignoring: !ringInteractive,
@@ -329,9 +374,8 @@ class _PortfolioPortalStageState extends State<PortfolioPortalStage>
                 isDark: isDark,
                 isMobile: isMobile,
                 isTablet: isTablet,
-                animValue: animValue,
+                scrollSpinProgress: progress,
                 ringZoom: ringZoom,
-                ringSpinBurst: ringSpinBurst,
                 centerOpacity: centerOpacity,
                 centerScale: centerScale,
                 pointer: _pointer,
@@ -356,9 +400,8 @@ class _OrbitalRingPortalView extends StatelessWidget {
   final bool isDark;
   final bool isMobile;
   final bool isTablet;
-  final double animValue;
+  final double scrollSpinProgress;
   final double ringZoom;
-  final double ringSpinBurst;
   final double centerOpacity;
   final double centerScale;
   final Offset pointer;
@@ -373,9 +416,8 @@ class _OrbitalRingPortalView extends StatelessWidget {
     required this.isDark,
     required this.isMobile,
     required this.isTablet,
-    required this.animValue,
+    required this.scrollSpinProgress,
     required this.ringZoom,
-    required this.ringSpinBurst,
     required this.centerOpacity,
     required this.centerScale,
     required this.pointer,
@@ -398,8 +440,9 @@ class _OrbitalRingPortalView extends StatelessWidget {
     final tiltX = (pointer.dy - 0.5) * 0.14;
     final tiltY = (pointer.dx - 0.5) * -0.16;
 
-    final outerRotation = animValue * 2 * math.pi + ringSpinBurst;
-    final innerRotation = -animValue * 2 * math.pi * 1.35 - ringSpinBurst * 0.7;
+    // Stationary when not scrolling; spins smoothly clockwise/counter-clockwise only on scroll!
+    final outerRotation = -math.pi / 12 + scrollSpinProgress * 1.15;
+    final innerRotation = 0.14 - scrollSpinProgress * 1.65;
 
     final radius = ringDiameter / 2;
     final outerInnerR = radius * 0.72;
@@ -509,45 +552,63 @@ class _OrbitalRingPortalView extends StatelessWidget {
                     ),
                   ),
 
-                  // Outer Ring: 12 curved wedge screens
-                  ...List.generate(12, (i) {
-                    const count = 12;
-                    final angle = outerRotation + (i / count) * 2 * math.pi;
-                    const sweep = (2 * math.pi / count) - 0.055;
-                    final projectIdx = i % projectUtils.length;
-                    final tileId = i;
-                    return _RingWedgeTile(
-                      diameter: ringDiameter,
-                      innerRadius: outerInnerR,
-                      outerRadius: outerOuterR,
-                      startAngle: angle,
-                      sweepAngle: sweep,
-                      project: projectUtils[projectIdx],
-                      isHovered: hoveredTile == tileId,
-                      onHover: (hover) => onHoverTile(hover ? tileId : null),
-                      onTap: () => onTapTile(projectIdx),
-                    );
-                  }),
+                  // Outer Ring: 12 curved wedge screens inside GPU-cached RepaintBoundary
+                  Transform.rotate(
+                    angle: outerRotation,
+                    child: RepaintBoundary(
+                      child: Stack(
+                        children: List.generate(12, (i) {
+                          const count = 12;
+                          const angleStep = (2 * math.pi) / count;
+                          final angle = i * angleStep;
+                          const sweep = angleStep - 0.055;
+                          final projectIdx = i % projectUtils.length;
+                          final tileId = i;
+                          return _RingWedgeTile(
+                            diameter: ringDiameter,
+                            innerRadius: outerInnerR,
+                            outerRadius: outerOuterR,
+                            startAngle: angle,
+                            sweepAngle: sweep,
+                            project: projectUtils[projectIdx],
+                            isHovered: hoveredTile == tileId,
+                            onHover: (hover) =>
+                                onHoverTile(hover ? tileId : null),
+                            onTap: () => onTapTile(projectIdx),
+                          );
+                        }),
+                      ),
+                    ),
+                  ),
 
-                  // Inner Ring: 10 counter-rotating curved wedge screens
-                  ...List.generate(10, (i) {
-                    const count = 10;
-                    final angle = innerRotation + (i / count) * 2 * math.pi;
-                    const sweep = (2 * math.pi / count) - 0.068;
-                    final projectIdx = (i + 2) % projectUtils.length;
-                    final tileId = 100 + i;
-                    return _RingWedgeTile(
-                      diameter: ringDiameter,
-                      innerRadius: innerInnerR,
-                      outerRadius: innerOuterR,
-                      startAngle: angle,
-                      sweepAngle: sweep,
-                      project: projectUtils[projectIdx],
-                      isHovered: hoveredTile == tileId,
-                      onHover: (hover) => onHoverTile(hover ? tileId : null),
-                      onTap: () => onTapTile(projectIdx),
-                    );
-                  }),
+                  // Inner Ring: 10 counter-rotating curved wedge screens inside GPU-cached RepaintBoundary
+                  Transform.rotate(
+                    angle: innerRotation,
+                    child: RepaintBoundary(
+                      child: Stack(
+                        children: List.generate(10, (i) {
+                          const count = 10;
+                          const angleStep = (2 * math.pi) / count;
+                          final angle = i * angleStep;
+                          const sweep = angleStep - 0.068;
+                          final projectIdx = (i + 2) % projectUtils.length;
+                          final tileId = 100 + i;
+                          return _RingWedgeTile(
+                            diameter: ringDiameter,
+                            innerRadius: innerInnerR,
+                            outerRadius: innerOuterR,
+                            startAngle: angle,
+                            sweepAngle: sweep,
+                            project: projectUtils[projectIdx],
+                            isHovered: hoveredTile == tileId,
+                            onHover: (hover) =>
+                                onHoverTile(hover ? tileId : null),
+                            onTap: () => onTapTile(projectIdx),
+                          );
+                        }),
+                      ),
+                    ),
+                  ),
                 ],
               ),
             ),
@@ -764,11 +825,11 @@ class _RingWedgeTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final path = _buildWedgePath(Size.square(diameter));
     final midAngle = startAngle + sweepAngle / 2;
-    final midR = (innerRadius + outerRadius) / 2;
-    final tileAlignment = Alignment(
-      math.cos(midAngle) * 0.45,
-      math.sin(midAngle) * 0.45,
-    );
+    final radialMid = (innerRadius + outerRadius) / 2;
+    final thickness = outerRadius - innerRadius;
+    final boxW = math.max(thickness * 2.6, outerRadius * sweepAngle * 1.25) + 18;
+    final boxH = thickness * 1.38 + 18;
+    final centerCoord = diameter / 2;
 
     return Positioned.fill(
       child: _PathHitClip(
@@ -795,18 +856,21 @@ class _RingWedgeTile extends StatelessWidget {
                     Transform.rotate(
                       angle: midAngle + math.pi / 2,
                       alignment: Alignment.center,
-                      child: Align(
-                        alignment: Alignment(0, -midR / (diameter / 2)),
-                        child: SizedBox(
-                          width: (outerRadius - innerRadius) * 2.4,
-                          height: (outerRadius - innerRadius) * 1.45,
-                          child: Image.asset(
-                            project.banners,
-                            fit: BoxFit.cover,
-                            alignment: tileAlignment,
-                            filterQuality: FilterQuality.high,
+                      child: Stack(
+                        clipBehavior: Clip.none,
+                        children: [
+                          Positioned(
+                            left: centerCoord - boxW / 2,
+                            top: centerCoord - radialMid - boxH / 2,
+                            width: boxW,
+                            height: boxH,
+                            child: Image.asset(
+                              project.banners,
+                              fit: BoxFit.cover,
+                              filterQuality: FilterQuality.high,
+                            ),
                           ),
-                        ),
+                        ],
                       ),
                     ),
                     DecoratedBox(
