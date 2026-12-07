@@ -827,7 +827,8 @@ class _RingWedgeTile extends StatelessWidget {
     final midAngle = startAngle + sweepAngle / 2;
     final radialMid = (innerRadius + outerRadius) / 2;
     final thickness = outerRadius - innerRadius;
-    final boxW = math.max(thickness * 2.6, outerRadius * sweepAngle * 1.25) + 18;
+    final boxW =
+        math.max(thickness * 2.6, outerRadius * sweepAngle * 1.25) + 18;
     final boxH = thickness * 1.38 + 18;
     final centerCoord = diameter / 2;
 
@@ -1038,11 +1039,11 @@ class _PanoramicArenaView extends StatelessWidget {
         for (int col = -2; col <= 2; col++)
           (
             id: rowIdx * 10 + (col + 2),
-            projectIdx: (rowIdx * 2 + (col + 2)) % projectUtils.length,
+            projectIdx: (rowIdx * 3 + (col + 2)) % projectUtils.length,
             theta: col * 0.445,
             rowIdx: rowIdx,
             badge:
-                '4K · 0${((rowIdx * 2 + (col + 2)) % projectUtils.length) + 1}',
+                '4K · 0${((rowIdx * 3 + (col + 2)) % projectUtils.length) + 1}',
           ),
     ];
 
@@ -1320,8 +1321,7 @@ class _RockyMoundPainter extends CustomPainter {
 
     canvas.drawPath(
       rightShadowFacet,
-      Paint()
-        ..color = const Color(0xFF2B0D06).withValues(alpha: 0.32),
+      Paint()..color = const Color(0xFF2B0D06).withValues(alpha: 0.32),
     );
 
     final leftSlopeCrag = Path()
@@ -1334,8 +1334,7 @@ class _RockyMoundPainter extends CustomPainter {
 
     canvas.drawPath(
       leftSlopeCrag,
-      Paint()
-        ..color = const Color(0xFF3E140B).withValues(alpha: 0.26),
+      Paint()..color = const Color(0xFF3E140B).withValues(alpha: 0.26),
     );
   }
 

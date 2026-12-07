@@ -141,4 +141,50 @@ List<ProjectUtils> projectUtils = [
       'Offline flutter_map engine, TAWS airspace/terrain proximity alerts & window_manager kiosk support',
     ],
   ),
+  ProjectUtils(
+    banners: 'assets/imgs/proj_omnicam.png',
+    icons: 'assets/imgs/flutter.png',
+    titles: 'OmniCam',
+    subtitle: 'Real-Time RTSP Server & Live Camera',
+    category: 'MOBILE · STREAMING',
+    accentColor: const Color(0xFFFE53BB),
+    description:
+        'Real-time Flutter RTSP server that turns your Android device into a hardware-accelerated H.264/H.265 broadcaster over local Wi-Fi—with hidden private sandbox recording and instant "Recent Lives" playback via flutter_vlc_player.',
+    links: 'https://github.com/asifjahan1/OmniCam',
+    techStack: [
+      'Flutter & GetX',
+      'Kotlin Camera2',
+      'RootEncoder RTSP',
+      'flutter_vlc_player',
+      'H.264 / H.265',
+    ],
+    highlights: [
+      'Broadcasts live Camera2 feeds over local RTSP (e.g. rtsp://192.168.x.x:8080/live) via RootEncoder',
+      'Hidden native recording stores past lives in a private sandbox (flutter_secure_storage) without cluttering the gallery',
+      'Real-time "Recent Lives" playback via flutter_vlc_player with resolution, bitrate, FPS & dual-camera controls',
+    ],
+  ),
+  ProjectUtils(
+    banners: 'assets/imgs/proj_gps_spoof_share.png',
+    icons: 'assets/imgs/flutter.png',
+    titles: 'GPS Spoof Share',
+    subtitle: 'Android Mock GPS to iOS via BLE',
+    category: 'NATIVE · BLE',
+    accentColor: const Color(0xFF22D3EE),
+    description:
+        'Cross-platform Flutter app pairing native Kotlin and Swift over Bluetooth Low Energy (BLE)—spoofing Android system GPS via LocationManager.addTestProvider and streaming mock coordinates live to an iOS central map tracker.',
+    links: 'https://github.com/asifjahan1/gps_spoof_share',
+    techStack: [
+      'Flutter & GetX',
+      'Kotlin + Swift',
+      'BLE Peripheral/Central',
+      'Google Maps',
+      'Firebase Auth',
+    ],
+    highlights: [
+      'Android BLE Peripheral (SpoofService.kt) injects mock coordinates via LocationManager.addTestProvider',
+      'iOS BLE Central (CBCentralManager in AppDelegate.swift) syncs coordinates via MethodChannel native_bridge',
+      'Live Google Maps tracking UI gated with Firebase Anonymous Authentication',
+    ],
+  ),
 ];

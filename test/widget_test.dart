@@ -285,6 +285,8 @@ void main() {
 
       expect(find.text('FlightOS'), findsWidgets);
       expect(find.text('SkyNav'), findsWidgets);
+      expect(find.text('OmniCam'), findsWidgets);
+      expect(find.text('GPS Spoof Share'), findsWidgets);
 
       // Open project detail modal from Stage 2 curved screen
       await tester.tap(find.text('JU Bus Route Tracer').first);
@@ -296,7 +298,7 @@ void main() {
       // Cycle to next project in modal
       await tester.tap(find.byTooltip('Next project'));
       await tester.pump(const Duration(milliseconds: 350));
-      expect(find.text('02 / 06'), findsOneWidget);
+      expect(find.text('02 / 08'), findsOneWidget);
 
       expect(tester.takeException(), isNull);
     });
