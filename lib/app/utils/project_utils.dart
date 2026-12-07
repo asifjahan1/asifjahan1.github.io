@@ -61,23 +61,23 @@ List<ProjectUtils> projectUtils = [
       'Modular Flutter architecture with reusable widgets',
     ],
   ),
-  ProjectUtils(
-    banners: 'assets/imgs/proj_custom_navbar.png',
-    icons: 'assets/imgs/flutter.png',
-    titles: 'Custom Bottom Navigation Bar',
-    subtitle: 'Motion-Driven Navigation Component',
-    category: 'UI KIT · MOTION',
-    accentColor: const Color(0xFFFE53BB),
-    description:
-        'This is a just Fully function Custom Bottom Navigation Bar by using flutter, source code is also available, check below.',
-    links: 'https://github.com/asifjahan1/custom_bottom_navbar',
-    techStack: ['Flutter', 'CustomPainter', 'Implicit Animations', 'UI Kit'],
-    highlights: [
-      'Fluid animated active-tab morphing and micro-interactions',
-      'Drop-in reusable navigation bar widget for Flutter apps',
-      'Customizable icons, badges, and gradient highlights',
-    ],
-  ),
+  // ProjectUtils(
+  //   banners: 'assets/imgs/proj_custom_navbar.png',
+  //   icons: 'assets/imgs/flutter.png',
+  //   titles: 'Custom Bottom Navigation Bar',
+  //   subtitle: 'Motion-Driven Navigation Component',
+  //   category: 'UI KIT · MOTION',
+  //   accentColor: const Color(0xFFFE53BB),
+  //   description:
+  //       'This is a just Fully function Custom Bottom Navigation Bar by using flutter, source code is also available, check below.',
+  //   links: 'https://github.com/asifjahan1/custom_bottom_navbar',
+  //   techStack: ['Flutter', 'CustomPainter', 'Implicit Animations', 'UI Kit'],
+  //   highlights: [
+  //     'Fluid animated active-tab morphing and micro-interactions',
+  //     'Drop-in reusable navigation bar widget for Flutter apps',
+  //     'Customizable icons, badges, and gradient highlights',
+  //   ],
+  // ),
   ProjectUtils(
     banners: 'assets/imgs/proj_weather_app.png',
     icons: 'assets/imgs/flutter.png',

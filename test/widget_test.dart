@@ -288,6 +288,8 @@ void main() {
       expect(find.bySemanticsLabel('OmniCam'), findsWidgets);
       expect(find.bySemanticsLabel('GPS Spoof Share'), findsWidgets);
       expect(find.bySemanticsLabel('Room Scanner 3D'), findsWidgets);
+      expect(find.bySemanticsLabel('Custom Bottom Navigation Bar'), findsNothing);
+      expect(find.text('Custom Bottom Navigation Bar'), findsNothing);
       expect(find.textContaining('4K ·'), findsNothing);
 
       // Open project detail modal from Stage 2 curved screen
@@ -300,7 +302,7 @@ void main() {
       // Cycle to next project in modal
       await tester.tap(find.byTooltip('Next project'));
       await tester.pump(const Duration(milliseconds: 350));
-      expect(find.text('02 / 09'), findsOneWidget);
+      expect(find.text('02 / 08'), findsOneWidget);
 
       expect(tester.takeException(), isNull);
     });
