@@ -300,9 +300,6 @@ class _PortfolioPortalStageState extends State<PortfolioPortalStage>
     final arenaScale = 0.38 + 0.62 * arenaT;
     final arenaOpacity = ((progress - 0.10) / 0.40).clamp(0.0, 1.0);
 
-    // Mid-dive radial motion streak intensity (fades cleanly to 0 at progress = 1.0)
-    final warpIntensity = math.sin(progress * math.pi).clamp(0.0, 1.0);
-
     final showRing = ringOpacity > 0.01;
     final showArena = arenaOpacity > 0.01;
     final ringInteractive = progress < 0.45;
@@ -317,9 +314,7 @@ class _PortfolioPortalStageState extends State<PortfolioPortalStage>
             painter: _PortalAtmospherePainter(
               isDark: isDark,
               diveProgress: diveEase,
-              warpIntensity: warpIntensity,
               pointer: _pointer,
-              time: progress * math.pi * 2.0,
             ),
           ),
         ),
@@ -1546,16 +1541,12 @@ class _OrbitalHaloPainter extends CustomPainter {
 class _PortalAtmospherePainter extends CustomPainter {
   final bool isDark;
   final double diveProgress;
-  final double warpIntensity;
   final Offset pointer;
-  final double time;
 
   const _PortalAtmospherePainter({
     required this.isDark,
     required this.diveProgress,
-    required this.warpIntensity,
     required this.pointer,
-    required this.time,
   });
 
   @override
@@ -1620,33 +1611,12 @@ class _PortalAtmospherePainter extends CustomPainter {
           ).createShader(floorRect),
       );
     }
-
-    if (warpIntensity > 0.02) {
-      final streakPaint = Paint()..strokeCap = StrokeCap.round;
-      final maxR = size.longestSide * 0.8;
-      for (int i = 0; i < 28; i++) {
-        final angle = (i / 28) * 2 * math.pi + time * 0.06;
-        final innerR = maxR * (0.14 + (i % 3) * 0.06);
-        final outerR = innerR + maxR * (0.24 + (i % 4) * 0.08) * warpIntensity;
-        streakPaint
-          ..strokeWidth = 1.1 + (i % 3) * 0.7
-          ..color = (i.isEven ? Colors.white : primaryColor)
-              .withValues(alpha: warpIntensity * 0.28);
-        canvas.drawLine(
-          center + Offset(math.cos(angle) * innerR, math.sin(angle) * innerR),
-          center + Offset(math.cos(angle) * outerR, math.sin(angle) * outerR),
-          streakPaint,
-        );
-      }
-    }
   }
 
   @override
   bool shouldRepaint(covariant _PortalAtmospherePainter oldDelegate) {
     return oldDelegate.isDark != isDark ||
         oldDelegate.diveProgress != diveProgress ||
-        oldDelegate.warpIntensity != warpIntensity ||
-        oldDelegate.pointer != pointer ||
-        oldDelegate.time != time;
+        oldDelegate.pointer != pointer;
   }
 }
