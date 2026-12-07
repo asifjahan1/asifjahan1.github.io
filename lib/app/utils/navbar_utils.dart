@@ -3,16 +3,14 @@ import 'package:flutter/material.dart';
 class NavBarUtils {
   static const List<String> names = [
     'HOME',
-    // 'ABOUT',
-    'SERVICES',
     'WORKS',
+    'SERVICES',
     'CONTACT',
   ];
 
   static const List<IconData> icons = [
     Icons.home,
-    // Icons.person,
-    Icons.work,
+    Icons.work_outline_rounded,
     Icons.build,
     Icons.contact_page,
   ];

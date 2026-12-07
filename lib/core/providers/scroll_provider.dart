@@ -93,7 +93,7 @@ class ScrollProvider extends ChangeNotifier {
       ctx,
       duration: scrollDuration,
       curve: Curves.easeInOutCubic,
-      alignment: 0.08,
+      alignment: index == 1 ? 0.0 : 0.08,
     );
   }
 

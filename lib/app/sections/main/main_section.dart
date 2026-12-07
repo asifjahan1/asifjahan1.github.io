@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:portfolio_website/app/sections/contact/contact.dart';
+import 'package:portfolio_website/app/sections/home/home.dart';
+import 'package:portfolio_website/app/sections/services/services.dart';
 import 'package:portfolio_website/app/utils/navbar_utils.dart';
-import 'package:portfolio_website/app/utils/utils.dart';
 import 'package:portfolio_website/app/widgets/arrow_on_top.dart';
 import 'package:portfolio_website/app/widgets/color_chage_btn.dart';
+import 'package:portfolio_website/app/widgets/footer.dart';
 import 'package:portfolio_website/app/widgets/liquid_glass_container.dart';
 import 'package:portfolio_website/app/widgets/navbar_actions_button.dart';
 import 'package:portfolio_website/app/widgets/navbar_logo.dart';

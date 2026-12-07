@@ -6,22 +6,28 @@ class _Body extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scrollProvider = Provider.of<ScrollProvider>(context, listen: false);
-    final sectionCount = scrollProvider.sectionKeys.length;
 
     return SingleChildScrollView(
       controller: scrollProvider.scrollController,
       physics: const BouncingScrollPhysics(),
       child: Column(
-        children: List.generate(BodyUtils.views.length, (index) {
-          final child = BodyUtils.views[index];
-          if (index < sectionCount) {
-            return KeyedSubtree(
-              key: scrollProvider.sectionKeys[index],
-              child: child,
-            );
-          }
-          return child;
-        }),
+        children: [
+          KeyedSubtree(
+            key: scrollProvider.sectionKeys[0],
+            child: HomePage(
+              worksAnchorKey: scrollProvider.sectionKeys[1],
+            ),
+          ),
+          KeyedSubtree(
+            key: scrollProvider.sectionKeys[2],
+            child: const Services(),
+          ),
+          KeyedSubtree(
+            key: scrollProvider.sectionKeys[3],
+            child: const Contact(),
+          ),
+          const Footer(),
+        ],
       ),
     );
   }

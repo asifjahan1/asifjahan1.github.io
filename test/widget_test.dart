@@ -143,12 +143,47 @@ void main() {
         await tester.pumpWidget(const MySite());
         await tester.pump(const Duration(seconds: 1));
         expect(tester.takeException(), isNull);
-        expect(find.text("I'm Md. Asif Jahan,"), findsOneWidget);
+        expect(find.text("I'm Asif"), findsOneWidget);
 
         await tester.pump(const Duration(seconds: 2));
         expect(tester.takeException(), isNull);
       });
     }
+
+    testWidgets(
+        'Website entry shows Orbital Ring Portal with "I\'m Asif" and scrolling dives into 4K Panoramic Projects Stage',
+        (tester) async {
+      tester.view.physicalSize = const Size(1280, 900);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+
+      await tester.pumpWidget(const MySite());
+      await tester.pump(const Duration(milliseconds: 500));
+
+      // Entry: Orbital Ring Portal with "I'm Asif" + animated text + Download CV
+      expect(find.text("I'm Asif"), findsOneWidget);
+      expect(find.text('Dive Inside'), findsOneWidget);
+      expect(find.text('Download CV'), findsOneWidget);
+
+      // Scroll down to dive inside the ring straight into 4K Panoramic Projects Stage
+      await tester.drag(
+          find.byType(SingleChildScrollView), const Offset(0, -1040));
+      await tester.pump(const Duration(milliseconds: 200));
+      await tester.pump(const Duration(milliseconds: 300));
+
+      expect(find.text('MD. ASIF JAHAN'), findsOneWidget);
+      expect(find.text('Click any 4K screen · Drag to pan'), findsOneWidget);
+      expect(find.text('See More'), findsOneWidget);
+      expect(find.text('Services & More'), findsOneWidget);
+
+      // Click a 4K project screen to open modal
+      await tester.tap(find.text('JU Bus Route Tracer').first);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 400));
+      expect(find.text('KEY HIGHLIGHTS'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
 
     for (final size in <Size>[
       const Size(1440, 900),
@@ -198,13 +233,13 @@ void main() {
         expect(tester.takeException(), isNull);
         expect(find.text('HIRE!'), findsOneWidget);
         expect(find.text('SEE MORE'), findsOneWidget);
-        expect(find.text('MD. ASIF JAHAN'), findsOneWidget);
+        expect(find.text("I'm Asif"), findsOneWidget);
         expect(find.text(' © ${DateTime.now().year}'), findsOneWidget);
       });
     }
 
     testWidgets(
-        '3D Project Theater switches modes and opens Project Detail Modal',
+        'Portfolio section starts at Orbital Ring with "I\'m Asif", dives into 4K Panoramic Stage, and opens Project Detail Modal',
         (tester) async {
       tester.view.physicalSize = const Size(1280, 900);
       tester.view.devicePixelRatio = 1.0;
@@ -233,15 +268,22 @@ void main() {
       );
       await tester.pump(const Duration(milliseconds: 500));
 
-      // Switch to Orbital Ring View
-      await tester.ensureVisible(find.text('Orbital Ring View'));
-      await tester.tap(find.text('Orbital Ring View'));
-      await tester.pump(const Duration(milliseconds: 300));
-      expect(find.text('Flutter & Web Architect'), findsOneWidget);
+      // Stage 1: Orbital Ring Portal with "I'm Asif" + Dive Inside
+      expect(find.text("I'm Asif"), findsOneWidget);
+      expect(find.text('Dive Inside'), findsOneWidget);
 
-      // Inspect active project modal
-      await tester.ensureVisible(find.text('Inspect Project'));
-      await tester.tap(find.text('Inspect Project'));
+      // Scroll inside Portfolio section to dive into Stage 2 4K Panoramic Arena
+      await tester.drag(
+          find.byType(SingleChildScrollView), const Offset(0, -1040));
+      await tester.pump(const Duration(milliseconds: 200));
+      await tester.pump(const Duration(milliseconds: 300));
+
+      expect(find.text('MD. ASIF JAHAN'), findsOneWidget);
+      expect(find.text('Click any 4K screen · Drag to pan'), findsOneWidget);
+      expect(find.text('Exit Ring'), findsOneWidget);
+
+      // Open project detail modal from Stage 2 curved screen
+      await tester.tap(find.text('JU Bus Route Tracer').first);
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 400));
       expect(find.text('KEY HIGHLIGHTS'), findsOneWidget);
